@@ -1,0 +1,48 @@
+# lefm
+
+Linear-elastic fracture mechanics utilities for fatigue crack growth, load interaction, and overload-retardation studies.
+
+## Installation
+
+```bash
+pip install .
+```
+
+## Quick start
+
+```python
+from lefm import (
+    InfinitePlateGeometry,
+    ParisLaw,
+    YieldZoneModel,
+    WheelerModel,
+    baseline_overload_history,
+    simulate_crack_growth,
+)
+
+geom = InfinitePlateGeometry(Y0=1.12)
+law = ParisLaw(C=1e-10, m=3.0)
+history = baseline_overload_history(
+    sigma_min=10.0,
+    sigma_max=100.0,
+    n_pre=5,
+    overload_sigma_min=10.0,
+    overload_sigma_max=150.0,
+    n_post=20,
+)
+
+interaction = WheelerModel(yield_zone=YieldZoneModel(sigma_y=300.0), m=1.5)
+result = simulate_crack_growth(
+    geometry=geom,
+    law=law,
+    history=history,
+    initial_crack_length=1e-3,
+    interaction_model=interaction,
+)
+
+print(result.final_crack_length)
+```
+
+## License
+
+MIT. See LICENSE.
