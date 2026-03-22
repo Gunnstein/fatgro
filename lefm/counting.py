@@ -22,10 +22,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .types import AnthesLoadCycle, ClosedLoadCycle, LoadCycle, VirtualLoadCycle
+from .types import ClosedLoadCycle, LoadCycle, VirtualLoadCycle
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _Reversal:
     stress: float
     index: int
@@ -35,16 +35,24 @@ def _extract_reversals(stress_history: list[float]) -> list[_Reversal]:
     if len(stress_history) < 2:
         raise ValueError("stress_history must contain at least two points.")
 
-    points = [float(v) for v in stress_history]
-    compressed: list[float] = [points[0]]
-    for value in points[1:]:
-        if value != compressed[-1]:
-            compressed.append(value)
+    # Stream conversion/compression to avoid creating an extra full-sized list.
+    iterator = iter(stress_history)
+    first_value = float(next(iterator))
+    compressed: list[float] = [first_value]
+    append_compressed = compressed.append
+    last_value = first_value
+    for value in iterator:
+        numeric_value = float(value)
+        if numeric_value != last_value:
+            append_compressed(numeric_value)
+            last_value = numeric_value
 
     if len(compressed) < 2:
         raise ValueError("stress_history must contain at least two distinct points.")
 
     reversals: list[_Reversal] = [_Reversal(stress=compressed[0], index=0)]
+    append_reversal = reversals.append
+    reversal_index = 1
     for i in range(1, len(compressed) - 1):
         prev_value = compressed[i - 1]
         curr_value = compressed[i]
@@ -52,27 +60,10 @@ def _extract_reversals(stress_history: list[float]) -> list[_Reversal]:
         left_slope = curr_value - prev_value
         right_slope = next_value - curr_value
         if left_slope * right_slope <= 0.0:
-            reversals.append(_Reversal(stress=curr_value, index=len(reversals)))
-    reversals.append(_Reversal(stress=compressed[-1], index=len(reversals)))
+            append_reversal(_Reversal(stress=curr_value, index=reversal_index))
+            reversal_index += 1
+    append_reversal(_Reversal(stress=compressed[-1], index=reversal_index))
     return reversals
-
-
-def _make_cycle(
-    cycle_type: type[AnthesLoadCycle],
-    left: float,
-    right: float,
-    *,
-    valley_index: int,
-    peak_index: int,
-    closing_index: int | None = None,
-) -> AnthesLoadCycle:
-    return cycle_type(
-        stress_min=min(left, right),
-        stress_max=max(left, right),
-        valley_index=valley_index,
-        peak_index=peak_index,
-        closing_index=closing_index,
-    )
 
 
 def anthes_modified_rainflow_count(
@@ -91,46 +82,52 @@ def anthes_modified_rainflow_count(
     # Maps start_stress → (end_stress, valley_index, peak_index)
     active_virtual_by_start: dict[float, tuple[float, int, int]] = {}
 
-    def register_virtual(
-        start_stress: float,
-        peak_reversal: _Reversal,
-        base_valley: _Reversal,
-    ) -> None:
-        """Emit a VirtualLoadCycle and update the active-virtual registry.
-
-        When an extension occurs, ``base_valley`` is the immediate stack
-        bottom (ignored because the prior entry supplies the true valley_index).
-        For a fresh virtual, ``base_valley`` IS the valley reversal.
-        """
-        previous = active_virtual_by_start.get(start_stress)
-        valley_index = previous[1] if previous is not None else base_valley.index
-        peak_index = peak_reversal.index
-        cycle = _make_cycle(
-            VirtualLoadCycle,
-            start_stress,
-            peak_reversal.stress,
-            valley_index=valley_index,
-            peak_index=peak_index,
-        )
-        cycles.append(cycle)
-        active_virtual_by_start[start_stress] = (peak_reversal.stress, valley_index, peak_index)
+    append_stack = stack.append
+    append_cycle = cycles.append
+    get_active_virtual = active_virtual_by_start.get
+    pop_active_virtual = active_virtual_by_start.pop
+    active_virtual_items = active_virtual_by_start.items
 
     for reversal in reversals:
-        stack.append(reversal)
+        append_stack(reversal)
 
         if len(stack) >= 2 and stack[-1].stress > stack[-2].stress:
             rise_start = stack[-2].stress
             rise_end = stack[-1].stress
 
-            extension_candidates = [
-                start
-                for start, (old_end, _, _) in active_virtual_by_start.items()
-                if start <= rise_start and old_end < rise_end
-            ]
-            if extension_candidates:
-                rise_start = min(extension_candidates)
+            best_extension_start: float | None = None
+            for start, (old_end, _, _) in active_virtual_items():
+                if start <= rise_start and old_end < rise_end:
+                    if best_extension_start is None or start < best_extension_start:
+                        best_extension_start = start
+            if best_extension_start is not None:
+                rise_start = best_extension_start
 
-            register_virtual(rise_start, stack[-1], stack[-2])
+            previous = get_active_virtual(rise_start)
+            valley_index = previous[1] if previous is not None else stack[-2].index
+            peak_index = stack[-1].index
+
+            left = rise_start
+            right = stack[-1].stress
+            if left <= right:
+                append_cycle(
+                    VirtualLoadCycle(
+                        stress_min=left,
+                        stress_max=right,
+                        valley_index=valley_index,
+                        peak_index=peak_index,
+                    )
+                )
+            else:
+                append_cycle(
+                    VirtualLoadCycle(
+                        stress_min=right,
+                        stress_max=left,
+                        valley_index=valley_index,
+                        peak_index=peak_index,
+                    )
+                )
+            active_virtual_by_start[rise_start] = (stack[-1].stress, valley_index, peak_index)
 
         while len(stack) >= 3:
             a = stack[-3]
@@ -145,18 +142,31 @@ def anthes_modified_rainflow_count(
                 del stack[-2]
                 continue
 
-            previous = active_virtual_by_start.pop(a.stress, None)
+            previous = pop_active_virtual(a.stress, None)
             valley_idx = previous[1] if previous is not None else a.index
-            cycles.append(
-                _make_cycle(
-                    ClosedLoadCycle,
-                    a.stress,
-                    b.stress,
-                    valley_index=valley_idx,
-                    peak_index=b.index,
-                    closing_index=c.index,
+
+            left = a.stress
+            right = b.stress
+            if left <= right:
+                append_cycle(
+                    ClosedLoadCycle(
+                        stress_min=left,
+                        stress_max=right,
+                        valley_index=valley_idx,
+                        peak_index=b.index,
+                        closing_index=c.index,
+                    )
                 )
-            )
+            else:
+                append_cycle(
+                    ClosedLoadCycle(
+                        stress_min=right,
+                        stress_max=left,
+                        valley_index=valley_idx,
+                        peak_index=b.index,
+                        closing_index=c.index,
+                    )
+                )
             del stack[-3:-1]
 
     return cycles
