@@ -44,16 +44,18 @@ from .types import CrackGrowthInput
 class CrackGrowthLaw(ABC):
     """Abstract base class for fatigue crack-growth laws."""
 
+    # Subclasses that define a fracture cap should override this.
+    K_max_fracture: float | None = None
+
     @abstractmethod
     def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
         """Return crack extension per cycle in m/cycle."""
 
     def _check_K_max_fracture(self, inp: CrackGrowthInput) -> None:
         """Raise if the law defines a fracture cap and ``K_max`` exceeds it."""
-        K_max_fracture = getattr(self, "K_max_fracture", None)
-        if K_max_fracture is not None and inp.K_max >= K_max_fracture:
+        if self.K_max_fracture is not None and inp.K_max >= self.K_max_fracture:
             raise RuntimeError(
-                f"K_max={inp.K_max:.6g} exceeds fracture cap {K_max_fracture:.6g}."
+                f"K_max={inp.K_max:.6g} exceeds fracture cap {self.K_max_fracture:.6g}."
             )
 
 

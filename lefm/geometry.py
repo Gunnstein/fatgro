@@ -92,8 +92,14 @@ class Geometry(ABC):
         K_op: float | None = None,
     ) -> CrackGrowthInput:
         """Build a :class:`CrackGrowthInput` from geometry and cycle data."""
-        K_max = self.stress_intensity(cycle.stress_max, crack_length)
-        K_min = self.stress_intensity(cycle.stress_min, crack_length)
+        if crack_length <= 0.0:
+            raise ValueError("crack_length must be positive.")
+        # Compute Y(a)*sqrt(pi*a) once and share between K_max and K_min,
+        # halving the number of Y() and sqrt() evaluations vs calling
+        # stress_intensity() twice.
+        k_factor = self.Y(crack_length) * math.sqrt(math.pi * crack_length)
+        K_max = k_factor * cycle.stress_max
+        K_min = k_factor * cycle.stress_min
         return CrackGrowthInput(
             delta_K=K_max - K_min,
             delta_K_eff=delta_K_eff,

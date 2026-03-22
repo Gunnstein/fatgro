@@ -108,7 +108,7 @@ class VirtualLoadCycle(AnthesLoadCycle):
     """Virtual hysteresis loop used to preserve sequence in Anthes counting."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class CrackGrowthInput:
     """Fracture-mechanics inputs used by crack-growth laws.
 
@@ -142,7 +142,7 @@ class CrackGrowthInput:
     K_op: float | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class OverloadState:
     """Current governing overload memory for a retardation model."""
 
@@ -156,7 +156,7 @@ class OverloadState:
         return self.crack_length + self.plastic_zone_size
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class InteractionResult:
     """Adjusted crack-growth input and retardation diagnostics."""
 
@@ -167,7 +167,7 @@ class InteractionResult:
     active: bool = False
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class CrackGrowthStep:
     """One evaluated crack-growth step."""
 
