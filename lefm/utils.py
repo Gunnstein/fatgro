@@ -1,7 +1,34 @@
+"""Utility functions and load-history helpers.
+
+Root finding
+------------
+find_roots(f, x_min, x_max, ...)
+    Locates all real roots of a scalar function ``f`` on the interval
+    ``[x_min, x_max]`` using uniform sampling to detect sign changes,
+    followed by bisection refinement.  Near-zero samples are treated as
+    roots directly.  Duplicate roots closer than ``tol`` apart are merged.
+    Useful for solving implicit equations such as finding the crack length
+    at which ``K(a) = Kc``.
+
+Load-history helpers
+--------------------
+constant_amplitude_history(sigma_min, sigma_max, n_cycles, ...)
+    Returns a list of ``n_cycles`` identical :class:`~lefm.types.LoadCycle`
+    objects — the simplest possible fatigue load history.
+
+baseline_overload_history(sigma_min, sigma_max, n_pre, overload_sigma_max, n_post, ...)
+    Builds a three-block history: ``n_pre`` baseline cycles, one overload
+    cycle, then ``n_post`` baseline cycles.  The overload ``sigma_min``
+    defaults to the baseline ``sigma_min`` if not supplied.
+"""
 from __future__ import annotations
 
 from collections.abc import Callable
 import math
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .types import LoadCycle
 
 
 def _bisect_root(
@@ -108,3 +135,38 @@ def find_roots(
 
     roots.sort()
     return _dedupe_sorted(roots, tol=max(10.0 * tol, 1e-12))
+
+
+def constant_amplitude_history(
+    sigma_min: float,
+    sigma_max: float,
+    n_cycles: int,
+    label: str = "baseline",
+) -> list["LoadCycle"]:
+    """Return a constant-amplitude load history."""
+    if n_cycles < 0:
+        raise ValueError("n_cycles must be nonnegative.")
+
+    from .types import LoadCycle
+
+    return [LoadCycle(sigma_min=sigma_min, sigma_max=sigma_max, label=label) for _ in range(n_cycles)]
+
+
+def baseline_overload_history(
+    sigma_min: float,
+    sigma_max: float,
+    n_pre: int,
+    *,
+    overload_sigma_min: float | None = None,
+    overload_sigma_max: float,
+    n_post: int = 0,
+) -> list["LoadCycle"]:
+    """Return a baseline-plus-single-overload history."""
+    from .types import LoadCycle
+
+    if overload_sigma_min is None:
+        overload_sigma_min = sigma_min
+    history = constant_amplitude_history(sigma_min, sigma_max, n_pre, label="baseline")
+    history.append(LoadCycle(sigma_min=overload_sigma_min, sigma_max=overload_sigma_max, label="overload"))
+    history.extend(constant_amplitude_history(sigma_min, sigma_max, n_post, label="post-overload"))
+    return history

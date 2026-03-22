@@ -14,8 +14,8 @@ pip install .
 from lefm import (
     InfinitePlateGeometry,
     ParisLaw,
-    YieldZoneModel,
     WheelerModel,
+    YieldZoneModel,
     baseline_overload_history,
     simulate_crack_growth,
 )
@@ -31,13 +31,16 @@ history = baseline_overload_history(
     n_post=20,
 )
 
-interaction = WheelerModel(yield_zone=YieldZoneModel(sigma_y=300.0), m=1.5)
+interaction_model = WheelerModel(
+    yield_zone=YieldZoneModel(sigma_y=300.0),
+    m=1.5,
+)
 result = simulate_crack_growth(
     geometry=geom,
     law=law,
     history=history,
     initial_crack_length=1e-3,
-    interaction_model=interaction,
+    interaction_model=interaction_model,
 )
 
 print(result.final_crack_length)

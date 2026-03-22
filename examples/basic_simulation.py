@@ -10,28 +10,10 @@ from pathlib import Path
 import sys
 
 try:
-    from lefm import (
-        CenterCrackFiniteWidthGeometry,
-        LoadCycle,
-        find_roots,
-        WalkerLaw,
-        YieldZoneModel,
-        WheelerModel,
-        baseline_overload_history,
-        simulate_crack_growth,
-    )
+    import lefm
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from lefm import (
-        CenterCrackFiniteWidthGeometry,
-        LoadCycle,
-        find_roots,
-        WalkerLaw,
-        YieldZoneModel,
-        WheelerModel,
-        baseline_overload_history,
-        simulate_crack_growth,
-    )
+    import lefm
 
 
 def main() -> None:
@@ -43,7 +25,7 @@ def main() -> None:
     su = 1296   
     
     W = 2*b
-    geometry = CenterCrackFiniteWidthGeometry(W)
+    geometry = lefm.CenterCrackFiniteWidthGeometry(W)
     
     Pmin, Pmax = 80e3, 240e3
     Smin, Smax = Pmin / (W*t)*1e-6, Pmax / (W*t)*1e-6
@@ -52,9 +34,9 @@ def main() -> None:
     ac = geometry.critical_crack_length(Smax, KIc, ai, 20./1000)
     print(f"a) The critical crack length is {ac*1000:.2f}mm")
 
-    # Problem b), CA, find rate and invert.
-    law = WalkerLaw(C=5.11e-13, m=3.24, gamma=0.42)
-    lc = LoadCycle(Smin, Smax)
+    # Problem b)
+    law = lefm.WalkerLaw(C=5.11e-13, m=3.24, gamma=0.42)
+    lc = lefm.LoadCycle(sigma_min=Smin, sigma_max=Smax)
     a = ai
     
     for N in range(10000000):
@@ -64,17 +46,14 @@ def main() -> None:
         inp = geometry.crack_growth_input(a, lc)
         da = law.crack_growth_rate(inp) 
         a += da
+        if N % 1000 == 0 and N>0:
+            print(f"Crack size after {N} cycles: {a*1000:.3f}mm.")
+    import matplotlib.pyplot as plt
 
-    simulation = simulate_crack_growth(
-        geometry=geometry,
-        crack_growth_law=law,
-        load_history=baseline_overload_history(Smin, Smax, overload_factor=1.5, overload_cycle=1000, total_cycles=10000000),
-        initial_crack_length=ai,
-        crack_length_min=ai,
-        crack_length_max=20./1000,
-        num_samples=1000,
-    )
-
-
+    from lefm import simulate_crack_growth, constant_amplitude_history
+    load_history =constant_amplitude_history(Smin, Smax, 1000000)
+    cgh = simulate_crack_growth(geometry, law, load_history, initial_crack_length=ai, Kc=KIc)
+    plt.plot(cgh.crack_lengths)
+    plt.show(block=True)
 if __name__ == "__main__":
     main()

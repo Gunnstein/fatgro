@@ -22,6 +22,9 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering",
 ]
+dependencies = [
+  "numpy>=1.24",
+]
 
 [tool.setuptools]
 include-package-data = false

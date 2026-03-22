@@ -1,0 +1,142 @@
+"""Geometry models for stress-intensity factor (K) calculation.
+
+Each geometry subclass implements :meth:`Geometry.stress_intensity` which
+maps a nominal stress σ and half crack length ``a`` to the corresponding
+stress-intensity factor ``K = Y(a) · σ · √(πa)`` using the appropriate
+geometry correction factor ``Y``.
+
+Available geometries
+--------------------
+InfinitePlateGeometry
+        Central through-crack in an infinite plate.  ``Y = Y0`` (constant);
+        ``Y0 = 1.0`` gives the plain Irwin solution
+        ``Y0 = 1.12`` is the common surface-crack approximation.
+
+CenterCrackFiniteWidthGeometry
+        Central through-crack in a finite-width plate of full width ``W``.
+        Uses the Tada polynomial correction
+        ``Y = (1 - 0.5x + 0.326x²) / √(1 - x)`` where ``x = 2a / W``.
+
+SingleEdgeCrackTensionGeometry
+        Single-edge notched specimen under remote tension (plate width ``W``).
+        Uses a four-term polynomial correction in ``a / W``.
+
+All geometries also expose:
+
+* :meth:`~Geometry.crack_growth_input` — derives a
+    :class:`~lefm.types.CrackGrowthInput` (``K_min``, ``K_max``, ``ΔK``,
+    ``R``) from a nominal :class:`~lefm.types.LoadCycle` and crack length.
+* :meth:`~Geometry.critical_crack_length` — finds the crack length at
+    which ``K_max`` first reaches ``Kc`` using :func:`~lefm.utils.find_roots`.
+"""
+from __future__ import annotations
+
+import math
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+from .types import CrackGrowthInput, LoadCycle
+from .utils import find_roots
+
+
+@dataclass(frozen=True)
+class Geometry(ABC):
+    """Abstract base class for mode-I crack geometries."""
+
+    @abstractmethod
+    def Y(self, crack_length: float) -> float:
+        """Return the geometry correction factor for ``crack_length``."""
+
+    def stress_intensity(self, sigma: float, crack_length: float) -> float:
+        """Return ``K = Y(a) * sigma * sqrt(pi*a)`` in MPa*sqrt(m)."""
+        if crack_length <= 0.0:
+            raise ValueError("crack_length must be positive.")
+        return self.Y(crack_length) * sigma * math.sqrt(math.pi * crack_length)
+
+    def critical_crack_length(
+        self,
+        sigma_max: float,
+        Kc: float,
+        crack_length_min: float,
+        crack_length_max: float,
+        *,
+        num_samples: int = 1000,
+        tol: float = 1e-10,
+        max_iter: int = 100,
+    ) -> float | None:
+        """Return the smallest crack length where ``K_max(a) = Kc``."""
+        if sigma_max <= 0.0:
+            raise ValueError("sigma_max must be positive.")
+        if Kc <= 0.0:
+            raise ValueError("Kc must be positive.")
+
+        roots = find_roots(
+            lambda a: self.stress_intensity(sigma_max, a) - Kc,
+            crack_length_min,
+            crack_length_max,
+            num_samples=num_samples,
+            tol=tol,
+            max_iter=max_iter,
+        )
+        if not roots:
+            return None
+        return roots[0]
+
+    def crack_growth_input(
+        self,
+        crack_length: float,
+        cycle: LoadCycle,
+        *,
+        delta_K_eff: float | None = None,
+        K_op: float | None = None,
+    ) -> CrackGrowthInput:
+        """Build a :class:`CrackGrowthInput` from geometry and cycle data."""
+        K_max = self.stress_intensity(cycle.sigma_max, crack_length)
+        K_min = self.stress_intensity(cycle.sigma_min, crack_length)
+        return CrackGrowthInput(
+            delta_K=K_max - K_min,
+            delta_K_eff=delta_K_eff,
+            K_min=K_min,
+            K_max=K_max,
+            R=cycle.R,
+            K_op=K_op,
+        )
+
+
+@dataclass(frozen=True)
+class InfinitePlateGeometry(Geometry):
+    """Constant-``Y`` geometry."""
+
+    Y0: float = 1.12
+
+    def Y(self, crack_length: float) -> float:
+        if crack_length <= 0.0:
+            raise ValueError("crack_length must be positive.")
+        return self.Y0
+
+
+@dataclass(frozen=True)
+class CenterCrackFiniteWidthGeometry(Geometry):
+    """Center crack in a finite-width plate under remote tension."""
+
+    W: float
+
+    def Y(self, crack_length: float) -> float:
+        x = 2 * crack_length / self.W
+        return (1 - 0.5 * x + 0.326 * x**2) / math.sqrt(1 - x)
+
+
+@dataclass(frozen=True)
+class SingleEdgeCrackTensionGeometry(Geometry):
+    """Single-edge crack in tension."""
+
+    W: float
+
+    def Y(self, crack_length: float) -> float:
+        if crack_length <= 0.0:
+            raise ValueError("crack_length must be positive.")
+        x = crack_length / self.W
+        if not (0.0 < x < 1.0):
+            raise ValueError("crack_length must satisfy 0 < a < W.")
+        return 1.112 - 0.231 * x + 10.550 * x**2 - 21.710 * x**3 + 30.382 * x**4
