@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [
-  { name = "lefm contributors" }
+  { name = "Gunnstein T. Frøseth" }
 ]
 keywords = ["fracture-mechanics", "fatigue", "crack-growth", "engineering"]
 classifiers = [

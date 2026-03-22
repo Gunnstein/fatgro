@@ -23,10 +23,12 @@ index).
 """
 from __future__ import annotations
 
+from .counting import anthes_damage_correction_factor
 from .cracklaws import CrackGrowthLaw
 from .geometry import Geometry
 from .interaction import LoadInteractionModel
-from .types import CrackGrowthHistory, CrackGrowthStep, InteractionResult, LoadCycle
+from .types import AnthesLoadCycle, ClosedLoadCycle, CrackGrowthHistory, CrackGrowthStep, InteractionResult, LoadCycle
+
 
 
 def simulate_crack_growth(
@@ -124,7 +126,27 @@ def simulate_crack_growth(
             fracture_index = i
             break
 
-        rate = law.crack_growth_rate(interaction.input) * interaction.rate_multiplier
+        main_rate_unscaled = law.crack_growth_rate(interaction.input)
+        correction_rate = 0.0
+        has_prior_same_valley = False
+        if isinstance(cycle, AnthesLoadCycle) and cycle.valley_index is not None:
+            for prior in reversed(steps):
+                if (
+                    isinstance(prior.cycle, AnthesLoadCycle)
+                    and prior.cycle.valley_index == cycle.valley_index
+                ):
+                    has_prior_same_valley = True
+                    correction_rate = prior.rate
+                    break
+
+        main_factor = anthes_damage_correction_factor(cycle)
+        if isinstance(cycle, ClosedLoadCycle) and has_prior_same_valley:
+            # Anthes closure event: do not add new main damage; only reconcile prior virtual damage.
+            main_factor = 0.0
+
+        main_rate = main_rate_unscaled * main_factor * interaction.rate_multiplier
+
+        rate = max(0.0, main_rate - correction_rate)
         da = rate
         if da < 0.0:
             raise RuntimeError("Crack-growth law returned a negative crack increment.")
