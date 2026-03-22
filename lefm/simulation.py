@@ -90,7 +90,7 @@ def simulate_crack_growth(
     >>> from lefm import InfinitePlate, ParisLaw, LoadCycle, simulate_crack_growth
     >>> geom = InfinitePlate(sigma_ref=100.0)
     >>> law  = ParisLaw(C=1e-11, m=3.0)
-    >>> hist = [LoadCycle(sigma_min=10.0, sigma_max=100.0)] * 5000
+    >>> hist = [LoadCycle(stress_min=10.0, stress_max=100.0)] * 5000
     >>> result = simulate_crack_growth(geom, law, hist, initial_crack_length=0.005)
     >>> result.crack_lengths[-1]   # final crack length (m)
     """

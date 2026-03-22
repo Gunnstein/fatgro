@@ -8,7 +8,7 @@ Key classes
 -----------
 LoadCycle
     One fatigue cycle defined by its minimum and maximum nominal stress
-    (``sigma_min``, ``sigma_max``).  Derived properties give the stress
+    (``stress_min``, ``stress_max``).  Derived properties give the stress
     range, mean stress, amplitude, and stress ratio R.
 
 CrackGrowthInput
@@ -51,31 +51,31 @@ import numpy as np
 class LoadCycle:
     """One fatigue cycle described by nominal minimum and maximum stress."""
 
-    sigma_min: float
-    sigma_max: float
+    stress_min: float
+    stress_max: float
     label: str = ""
 
     @property
     def range(self) -> float:
-        """Stress range Δσ = ``sigma_max - sigma_min``."""
-        return self.sigma_max - self.sigma_min
+        """Stress range Δσ = ``stress_max - stress_min``."""
+        return self.stress_max - self.stress_min
 
     @property
     def mean(self) -> float:
-        """Mean stress σ_mean = ``(sigma_max + sigma_min) / 2``."""
-        return (self.sigma_max + self.sigma_min) / 2.0
+        """Mean stress σ_mean = ``(stress_max + stress_min) / 2``."""
+        return (self.stress_max + self.stress_min) / 2.0
 
     @property
     def amplitude(self) -> float:
-        """Stress amplitude σ_a = ``(sigma_max - sigma_min) / 2``."""
-        return (self.sigma_max - self.sigma_min) / 2.0
+        """Stress amplitude σ_a = ``(stress_max - stress_min) / 2``."""
+        return (self.stress_max - self.stress_min) / 2.0
 
     @property
     def R(self) -> float:
-        """Stress ratio ``sigma_min / sigma_max``."""
-        if self.sigma_max == 0.0:
+        """Stress ratio ``stress_min / stress_max``."""
+        if self.stress_max == 0.0:
             return float("nan")
-        return self.sigma_min / self.sigma_max
+        return self.stress_min / self.stress_max
 
 
 @dataclass(frozen=True)

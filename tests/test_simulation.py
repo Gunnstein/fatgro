@@ -7,7 +7,7 @@ class TestSimulation(unittest.TestCase):
     def test_simulation_stops_when_Kc_is_reached(self) -> None:
         geometry = InfinitePlateGeometry(Y0=1.12)
         law = ParisLaw(C=1e-10, m=3.0, use_effective=False)
-        history = [LoadCycle(sigma_min=0.0, sigma_max=100.0)]
+        history = [LoadCycle(stress_min=0.0, stress_max=100.0)]
 
         result = simulate_crack_growth(
             geometry=geometry,

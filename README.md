@@ -23,11 +23,11 @@ from lefm import (
 geom = InfinitePlateGeometry(Y0=1.12)
 law = ParisLaw(C=1e-10, m=3.0)
 history = baseline_overload_history(
-    sigma_min=10.0,
-    sigma_max=100.0,
+    stress_min=10.0,
+    stress_max=100.0,
     n_pre=5,
-    overload_sigma_min=10.0,
-    overload_sigma_max=150.0,
+    overload_stress_min=10.0,
+    overload_stress_max=150.0,
     n_post=20,
 )
 
