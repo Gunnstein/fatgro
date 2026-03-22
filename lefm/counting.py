@@ -1,12 +1,22 @@
 """Anthes-inspired modified rainflow counting.
 
-The implementation preserves sequence by emitting:
+This module implements a sequence-preserving cycle-counting workflow in the
+spirit of the modified rainflow approach described by Anthes, with explicit
+virtual and closed hysteresis-loop events.
 
-1. ``VirtualLoadCycle`` for rising half-cycles.
-2. ``ClosedLoadCycle`` when loops close.
+Reference
+---------
+Anthes, R.J., 1997. Modified rainflow counting keeping the load sequence. 
+    International Journal of Fatigue 19, 529–535. 
+    https://doi.org/10.1016/S0142-1123(97)00078-9
 
-For enlarged/updated loops, a correction loop can be attached so simulation
-applies the Figure 5 style increment: ``DD_new - DD_old``.
+
+Implementation summary
+----------------------
+1. ``VirtualLoadCycle`` is emitted for rising half-cycles.
+2. ``ClosedLoadCycle`` is emitted when a loop closes.
+3. Extended loops are represented through sequence-linked events so simulation
+    can apply the Figure 5 incremental correction.
 """
 from __future__ import annotations
 
@@ -52,7 +62,6 @@ def _make_cycle(
     left: float,
     right: float,
     *,
-    label: str,
     valley_index: int,
     peak_index: int,
     closing_index: int | None = None,
@@ -60,7 +69,6 @@ def _make_cycle(
     return cycle_type(
         stress_min=min(left, right),
         stress_max=max(left, right),
-        label=label,
         valley_index=valley_index,
         peak_index=peak_index,
         closing_index=closing_index,
@@ -69,9 +77,6 @@ def _make_cycle(
 
 def anthes_modified_rainflow_count(
     stress_history: list[float],
-    *,
-    closed_label: str = "anthes-closed",
-    virtual_label: str = "anthes-virtual",
 ) -> list[LoadCycle]:
     """Count cycles with a sequence-preserving Anthes-style procedure.
 
@@ -104,7 +109,6 @@ def anthes_modified_rainflow_count(
             VirtualLoadCycle,
             start_stress,
             peak_reversal.stress,
-            label=virtual_label,
             valley_index=valley_index,
             peak_index=peak_index,
         )
@@ -148,7 +152,6 @@ def anthes_modified_rainflow_count(
                     ClosedLoadCycle,
                     a.stress,
                     b.stress,
-                    label=closed_label,
                     valley_index=valley_idx,
                     peak_index=b.index,
                     closing_index=c.index,

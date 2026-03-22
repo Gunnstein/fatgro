@@ -39,16 +39,75 @@ from .types import CrackGrowthInput, InteractionResult, LoadCycle, OverloadState
 
 @dataclass(frozen=True)
 class YieldZoneModel:
-    """Irwin-style monotonic plastic-zone estimate."""
+    """Irwin-style monotonic plastic-zone estimate.
+
+    This helper converts the maximum mode-I stress-intensity factor of a cycle
+    into an approximate monotonic crack-tip plastic-zone size,
+
+    ``r_p = c * (K_max / sigma_y)^2``
+
+    where the coefficient ``c`` depends on the assumed constraint state:
+
+    - plane stress: ``c = 1 / (2*pi)``
+    - plane strain: ``c = 1 / (6*pi)``
+
+    The model is intentionally simple. It does not attempt to resolve cyclic
+    plasticity, crack-closure development, or geometry-specific yielding. It
+    provides a compact yield-zone measure that retardation models such as
+    Wheeler and Willenborg can use to track overload memory.
+
+    Parameters
+    ----------
+    sigma_y:
+            Material yield stress in units consistent with ``K_max``. For example,
+            if ``K_max`` is expressed in MPa*sqrt(m), ``sigma_y`` should be in MPa.
+    constraint:
+            Constraint assumption controlling the Irwin coefficient. Supported
+            values are ``"plane_stress"`` and ``"plane_strain"``.
+
+    Notes
+    -----
+    - ``plane_stress`` predicts a larger plastic zone than ``plane_strain``.
+    - Negative or zero ``K_max`` produces a zero plastic-zone size because the
+        model represents tensile crack-tip yielding only.
+    - No validation is currently enforced on ``constraint``; any value other
+        than ``"plane_stress"`` falls back to the plane-strain coefficient.
+    """
 
     sigma_y: float
     constraint: str = "plane_stress"
 
     @property
     def factor(self) -> float:
+        """Return the Irwin coefficient for the selected constraint state.
+
+        Returns
+        -------
+        float
+            ``1 / (2*pi)`` for ``plane_stress`` and ``1 / (6*pi)`` otherwise.
+        """
         return 1.0 / (2.0 * math.pi) if self.constraint == "plane_stress" else 1.0 / (6.0 * math.pi)
 
     def plastic_zone_size(self, K_max: float) -> float:
+        """Estimate the monotonic plastic-zone size for a cycle.
+
+        Parameters
+        ----------
+        K_max:
+            Maximum stress-intensity factor reached during the cycle.
+
+        Returns
+        -------
+        float
+            Estimated plastic-zone size ahead of the crack tip. Returns ``0.0``
+            when ``K_max <= 0``.
+
+        Notes
+        -----
+        This is the monotonic Irwin estimate used by the retardation models in
+        this package. It is a state variable for overload memory, not a full
+        elastic-plastic crack-tip analysis.
+        """
         if K_max <= 0.0:
             return 0.0
         return self.factor * (K_max / self.sigma_y) ** 2
