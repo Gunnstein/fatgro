@@ -27,11 +27,6 @@ WalkerLaw
     Walker's R-ratio correction:
     ``da/dN = C · [ΔK · (1 - R)^(γ - 1)]^m``.
     Reduces exactly to Paris when ``γ = 1``.
-
-NasgroLaw
-    NASGRO / Forman-Mettu equation with threshold and fracture
-    asymptotes: accounts for crack closure (``f`` factor), threshold
-    ``delta_K_th``, and fracture toughness ``K_c``.
 """
 from __future__ import annotations
 
@@ -96,32 +91,3 @@ class WalkerLaw(CrackGrowthLaw):
         if (1.0 - inp.R) <= 0.0:
             raise RuntimeError("Walker law is undefined for R >= 1.")
         return self.C * (delta_K / (1 - inp.R) ** (1 - self.gamma)) ** self.m
-
-
-@dataclass(frozen=True)
-class NasgroLaw(CrackGrowthLaw):
-    """Reduced-form NASGRO-style crack-growth law."""
-
-    C: float
-    n: float
-    p: float = 0.25
-    q: float = 1.0
-    delta_K_th: float = 0.0
-    K_crit: float = 1.0e12
-    use_effective: bool = True
-
-    def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
-        delta_K = inp.delta_K_eff if self.use_effective and inp.delta_K_eff is not None else inp.delta_K
-        if delta_K <= self.delta_K_th:
-            return 0.0
-        if inp.K_max >= self.K_crit:
-            raise RuntimeError(
-                f"K_max={inp.K_max:.6g} exceeds fracture cap {self.K_crit:.6g}."
-            )
-        threshold_term = 1.0 - self.delta_K_th / delta_K
-        fracture_term = 1.0 - inp.K_max / self.K_crit
-        if threshold_term <= 0.0:
-            return 0.0
-        if fracture_term <= 0.0:
-            raise RuntimeError("Fracture term became non-positive.")
-        return self.C * (delta_K ** self.n) * (threshold_term ** self.p) / (fracture_term ** self.q)

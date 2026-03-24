@@ -1,6 +1,6 @@
 from . import interaction, types
 from .counting import anthes_modified_rainflow_count
-from .cracklaws import CrackGrowthLaw, NasgroLaw, ParisLaw, WalkerLaw
+from .cracklaws import CrackGrowthLaw, ParisLaw, WalkerLaw
 from .interaction import YieldZoneModel
 from .types import ClosedLoadCycle, LoadCycle, LoadHistory, VirtualLoadCycle
 from .geometry import (
@@ -23,7 +23,6 @@ __all__ = [
 	"SingleEdgeCrackTensionGeometry",
 	"ParisLaw",
 	"WalkerLaw",
-	"NasgroLaw",
 	"WheelerModel",
 	"WillenborgModel",
 	"GeneralizedWillenborgModel",

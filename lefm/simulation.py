@@ -50,7 +50,7 @@ def simulate_crack_growth(
         The specimen or component geometry used to compute stress-intensity
         factors.  Must implement :class:`~lefm.geometry.Geometry`.
     law:
-        The crack-growth law (e.g. Paris, Walker, NASGRO) that maps
+        The crack-growth law (e.g. Paris, Walker) that maps
         :class:`~lefm.types.CrackGrowthInput` to a ``da/dN`` rate.
     history:
         Ordered sequence of :class:`~lefm.types.LoadCycle` objects

@@ -45,6 +45,5 @@ class TestCrackGrowthLaws(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             walker.crack_growth_rate(inp)
 
-
 if __name__ == "__main__":
     unittest.main()
