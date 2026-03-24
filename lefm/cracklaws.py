@@ -74,7 +74,7 @@ class ParisLaw(CrackGrowthLaw):
         delta_K = inp.delta_K_eff if self.use_effective and inp.delta_K_eff is not None else inp.delta_K
         if delta_K <= self.delta_K_threshold:
             return 0.0
-        return self.C * (delta_K - self.delta_K_threshold) ** self.m
+        return self.C * delta_K ** self.m
 
 
 @dataclass(frozen=True)
