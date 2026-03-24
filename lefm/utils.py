@@ -28,7 +28,7 @@ import math
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .types import LoadCycle
+    from .types import LoadCycle, LoadHistory
 
 
 def _bisect_root(
@@ -142,14 +142,17 @@ def constant_amplitude_history(
     stress_max: float,
     n_cycles: int,
     label: str = "baseline",
-) -> list["LoadCycle"]:
+) -> "LoadHistory":
     """Return a constant-amplitude load history."""
     if n_cycles < 0:
         raise ValueError("n_cycles must be nonnegative.")
 
-    from .types import LoadCycle
+    from .types import LoadCycle, LoadHistory
 
-    return [LoadCycle(stress_min=stress_min, stress_max=stress_max, label=label) for _ in range(n_cycles)]
+    return LoadHistory(
+        LoadCycle(stress_min=stress_min, stress_max=stress_max, label=label)
+        for _ in range(n_cycles)
+    )
 
 
 def baseline_overload_history(
@@ -160,7 +163,7 @@ def baseline_overload_history(
     overload_stress_min: float | None = None,
     overload_stress_max: float,
     n_post: int = 0,
-) -> list["LoadCycle"]:
+) -> "LoadHistory":
     """Return a baseline-plus-single-overload history."""
     from .types import LoadCycle
 

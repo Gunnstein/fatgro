@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .types import ClosedLoadCycle, LoadCycle, VirtualLoadCycle
+from .types import ClosedLoadCycle, LoadCycle, LoadHistory, VirtualLoadCycle
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,7 +68,7 @@ def _extract_reversals(stress_history: list[float]) -> list[_Reversal]:
 
 def anthes_modified_rainflow_count(
     stress_history: list[float],
-) -> list[LoadCycle]:
+) -> LoadHistory:
     """Count cycles with a sequence-preserving Anthes-style procedure.
 
     The sequence is represented as event cycles. When a rising virtual loop is
@@ -78,7 +78,7 @@ def anthes_modified_rainflow_count(
     reversals = _extract_reversals(stress_history)
 
     stack: list[_Reversal] = []
-    cycles: list[LoadCycle] = []
+    cycles = LoadHistory()
     # Maps start_stress → (end_stress, valley_index, peak_index)
     active_virtual_by_start: dict[float, tuple[float, int, int]] = {}
 

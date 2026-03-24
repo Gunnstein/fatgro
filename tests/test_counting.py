@@ -1,9 +1,15 @@
 import unittest
+import numpy as np
 
-from lefm import ClosedLoadCycle, VirtualLoadCycle, anthes_modified_rainflow_count
+from lefm import ClosedLoadCycle, LoadHistory, VirtualLoadCycle, anthes_modified_rainflow_count
 
 
 class TestAnthesCounting(unittest.TestCase):
+    def test_returns_load_history_container(self) -> None:
+        cycles = anthes_modified_rainflow_count([0.0, 4.0, 1.0, 5.0, 0.0])
+
+        self.assertIsInstance(cycles, LoadHistory)
+
     def test_returns_virtual_and_closed_cycles(self) -> None:
         cycles = anthes_modified_rainflow_count([0.0, 4.0, 1.0, 5.0, 0.0])
 
@@ -29,6 +35,17 @@ class TestAnthesCounting(unittest.TestCase):
         self.assertTrue(all(c.valley_index is not None for c in anthes_cycles))
         self.assertTrue(all(c.peak_index is not None for c in anthes_cycles))
         self.assertTrue(all(c.valley_index >= 0 for c in anthes_cycles))  # type: ignore[operator]
+
+    def test_load_history_exposes_convenience_arrays(self) -> None:
+        cycles = anthes_modified_rainflow_count([0.0, 4.0, 1.0, 5.0, 0.0])
+
+        self.assertEqual(cycles.range.shape[0], len(cycles))
+        self.assertEqual(cycles.mean.shape[0], len(cycles))
+        self.assertEqual(cycles.amplitude.shape[0], len(cycles))
+        self.assertEqual(cycles.stress_min.shape[0], len(cycles))
+        self.assertEqual(cycles.stress_max.shape[0], len(cycles))
+        self.assertEqual(cycles.R.shape[0], len(cycles))
+        self.assertTrue(np.all(cycles.range >= 0.0))
 
 
 if __name__ == "__main__":

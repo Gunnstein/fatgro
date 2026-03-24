@@ -11,6 +11,10 @@ LoadCycle
     (``stress_min``, ``stress_max``).  Derived properties give the stress
     range, mean stress, amplitude, and stress ratio R.
 
+LoadHistory
+    List-like container of :class:`LoadCycle` values with convenience array
+    accessors for stress minima/maxima, range, mean, amplitude, and R.
+
 CrackGrowthInput
     Fracture-mechanics quantities derived from a geometry and a load cycle:
     ``delta_K``, ``K_min``, ``K_max``, ``R``, and optional effective
@@ -44,6 +48,7 @@ CrackGrowthHistory
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Iterable
 import numpy as np
 
 
@@ -106,6 +111,47 @@ class ClosedLoadCycle(AnthesLoadCycle):
 @dataclass(frozen=True)
 class VirtualLoadCycle(AnthesLoadCycle):
     """Virtual hysteresis loop used to preserve sequence in Anthes counting."""
+
+
+class LoadHistory(list[LoadCycle]):
+    """List-like load history with convenience NumPy-array accessors.
+
+    This container behaves like a normal ``list[LoadCycle]`` and can be passed
+    directly into :func:`lefm.simulation.simulate_crack_growth`.
+    """
+
+    def __init__(self, cycles: Iterable[LoadCycle] = ()) -> None:
+        super().__init__(cycles)
+
+    @property
+    def stress_min(self) -> np.ndarray:
+        """Minimum stress of each cycle as an array."""
+        return np.asarray([cycle.stress_min for cycle in self], dtype=float)
+
+    @property
+    def stress_max(self) -> np.ndarray:
+        """Maximum stress of each cycle as an array."""
+        return np.asarray([cycle.stress_max for cycle in self], dtype=float)
+
+    @property
+    def range(self) -> np.ndarray:
+        """Stress range Δσ of each cycle as an array."""
+        return np.asarray([cycle.range for cycle in self], dtype=float)
+
+    @property
+    def mean(self) -> np.ndarray:
+        """Mean stress of each cycle as an array."""
+        return np.asarray([cycle.mean for cycle in self], dtype=float)
+
+    @property
+    def amplitude(self) -> np.ndarray:
+        """Stress amplitude of each cycle as an array."""
+        return np.asarray([cycle.amplitude for cycle in self], dtype=float)
+
+    @property
+    def R(self) -> np.ndarray:
+        """Stress ratio R of each cycle as an array."""
+        return np.asarray([cycle.R for cycle in self], dtype=float)
 
 
 @dataclass(frozen=True, slots=True)

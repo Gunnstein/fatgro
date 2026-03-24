@@ -2,7 +2,7 @@ from . import interaction, types
 from .counting import anthes_modified_rainflow_count
 from .cracklaws import CrackGrowthLaw, NasgroLaw, ParisLaw, WalkerLaw
 from .interaction import YieldZoneModel
-from .types import ClosedLoadCycle, LoadCycle, VirtualLoadCycle
+from .types import ClosedLoadCycle, LoadCycle, LoadHistory, VirtualLoadCycle
 from .geometry import (
 	CenterCrackFiniteWidthGeometry,
 	Geometry,
@@ -13,7 +13,7 @@ from .retardation import GeneralizedWillenborgModel, WheelerModel, WillenborgMod
 from .simulation import simulate_crack_growth
 from .utils import baseline_overload_history, constant_amplitude_history, find_roots
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
 	"CrackGrowthLaw",
@@ -28,6 +28,7 @@ __all__ = [
 	"WillenborgModel",
 	"GeneralizedWillenborgModel",
 	"LoadCycle",
+	"LoadHistory",
 	"ClosedLoadCycle",
 	"VirtualLoadCycle",
 	"YieldZoneModel",

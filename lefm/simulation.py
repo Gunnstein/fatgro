@@ -23,6 +23,8 @@ index).
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from .counting import anthes_damage_correction_factor
 from .cracklaws import CrackGrowthLaw
 from .geometry import Geometry
@@ -34,7 +36,7 @@ from .types import AnthesLoadCycle, ClosedLoadCycle, CrackGrowthHistory, CrackGr
 def simulate_crack_growth(
     geometry: Geometry,
     law: CrackGrowthLaw,
-    history: list[LoadCycle],
+    history: Sequence[LoadCycle],
     *,
     initial_crack_length: float,
     Kc: float | None = None,
