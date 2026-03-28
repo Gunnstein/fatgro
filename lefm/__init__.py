@@ -1,8 +1,7 @@
 from . import interaction, types
-from .counting import anthes_modified_rainflow_count
 from .cracklaws import CrackGrowthLaw, ParisLaw, WalkerLaw
 from .interaction import YieldZoneModel
-from .types import ClosedLoadCycle, LoadCycle, LoadHistory, VirtualLoadCycle
+from .types import LoadCycle, LoadHistory
 from .geometry import (
 	CenterCrackFiniteWidthGeometry,
 	Geometry,
@@ -28,10 +27,7 @@ __all__ = [
 	"GeneralizedWillenborgModel",
 	"LoadCycle",
 	"LoadHistory",
-	"ClosedLoadCycle",
-	"VirtualLoadCycle",
 	"YieldZoneModel",
-	"anthes_modified_rainflow_count",
 	"simulate_crack_growth",
 	"find_roots",
 	"constant_amplitude_history",

@@ -48,24 +48,11 @@ print(result.final_crack_length)
 
 ## Benchmarking
 
-Run a dedicated micro-benchmark for the modified rainflow counter:
-
-```bash
-python benchmarks/bench_rainflow.py
-```
-
-Additional benchmark/profiling scripts:
+Benchmark/profiling scripts:
 
 ```bash
 python benchmarks/bench_simple.py
-python benchmarks/bench_detail.py
 python benchmarks/profile_sim.py
-```
-
-With cProfile on the largest block count:
-
-```bash
-python benchmarks/bench_rainflow.py --profile
 ```
 
 ## License
