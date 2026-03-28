@@ -39,13 +39,13 @@ class TestAnthesCounting(unittest.TestCase):
     def test_load_history_exposes_convenience_arrays(self) -> None:
         cycles = anthes_modified_rainflow_count([0.0, 4.0, 1.0, 5.0, 0.0])
 
-        self.assertEqual(cycles.ranges.shape[0], len(cycles))
-        self.assertEqual(cycles.means.shape[0], len(cycles))
-        self.assertEqual(cycles.amplitudes.shape[0], len(cycles))
-        self.assertEqual(cycles.min_stresses.shape[0], len(cycles))
-        self.assertEqual(cycles.max_stresses.shape[0], len(cycles))
-        self.assertEqual(cycles.Rs.shape[0], len(cycles))
-        self.assertTrue(np.all(cycles.ranges >= 0.0))
+        self.assertEqual(cycles.range.shape[0], len(cycles))
+        self.assertEqual(cycles.mean.shape[0], len(cycles))
+        self.assertEqual(cycles.amplitude.shape[0], len(cycles))
+        self.assertEqual(cycles.stress_min.shape[0], len(cycles))
+        self.assertEqual(cycles.stress_max.shape[0], len(cycles))
+        self.assertEqual(cycles.R.shape[0], len(cycles))
+        self.assertTrue(np.all(cycles.range >= 0.0))
 
 
 if __name__ == "__main__":

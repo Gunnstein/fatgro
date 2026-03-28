@@ -54,19 +54,11 @@ import numpy as np
 
 @dataclass(frozen=True)
 class LoadCycle:
-    """One fatigue cycle described by nominal minimum and maximum stress.
-
-    The ``count`` attribute records the fractional number of cycles this entry
-    represents.  The simulation multiplies ``da/dN`` by ``count`` to obtain the
-    actual crack advance ``da`` for the step.  Use ``count=1.0`` for a full
-    cycle (default) and ``count=0.5`` for a half-cycle, as produced by
-    3-point rainflow counting algorithms.
-    """
+    """One fatigue cycle described by nominal minimum and maximum stress."""
 
     stress_min: float
     stress_max: float
     label: str = ""
-    count: float = 1.0
 
     @property
     def range(self) -> float:
@@ -132,44 +124,34 @@ class LoadHistory(list[LoadCycle]):
         super().__init__(cycles)
 
     @property
-    def min_stresses(self) -> np.ndarray:
+    def stress_min(self) -> np.ndarray:
         """Minimum stress of each cycle as an array."""
         return np.asarray([cycle.stress_min for cycle in self], dtype=float)
 
     @property
-    def max_stresses(self) -> np.ndarray:
+    def stress_max(self) -> np.ndarray:
         """Maximum stress of each cycle as an array."""
         return np.asarray([cycle.stress_max for cycle in self], dtype=float)
 
     @property
-    def ranges(self) -> np.ndarray:
+    def range(self) -> np.ndarray:
         """Stress range Δσ of each cycle as an array."""
         return np.asarray([cycle.range for cycle in self], dtype=float)
 
     @property
-    def means(self) -> np.ndarray:
+    def mean(self) -> np.ndarray:
         """Mean stress of each cycle as an array."""
         return np.asarray([cycle.mean for cycle in self], dtype=float)
 
     @property
-    def amplitudes(self) -> np.ndarray:
+    def amplitude(self) -> np.ndarray:
         """Stress amplitude of each cycle as an array."""
         return np.asarray([cycle.amplitude for cycle in self], dtype=float)
 
     @property
-    def stress_ratios(self) -> np.ndarray:
+    def R(self) -> np.ndarray:
         """Stress ratio R of each cycle as an array."""
         return np.asarray([cycle.R for cycle in self], dtype=float)
-
-    @property
-    def Rs(self) -> np.ndarray:
-        """Alias for :attr:`stress_ratios`."""
-        return self.stress_ratios
-
-    @property
-    def counts(self) -> np.ndarray:
-        """Cycle count of each cycle as an array."""
-        return np.asarray([cycle.count for cycle in self], dtype=float)
 
 
 @dataclass(frozen=True, slots=True)
