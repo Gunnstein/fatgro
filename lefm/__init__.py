@@ -13,7 +13,7 @@ from .retardation import GeneralizedWillenborgModel, WheelerModel, WillenborgMod
 from .simulation import simulate_crack_growth
 from .utils import baseline_overload_history, constant_amplitude_history, find_roots
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 
 __all__ = [
 	"CrackGrowthLaw",

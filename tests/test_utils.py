@@ -20,7 +20,7 @@ class TestLoadHistoryHelpers(unittest.TestCase):
 
         self.assertIsInstance(history, LoadHistory)
         self.assertEqual(len(history), 3)
-        self.assertTrue(np.allclose(history.range, np.asarray([90.0, 90.0, 90.0])))
+        self.assertTrue(np.allclose(history.ranges, np.asarray([90.0, 90.0, 90.0])))
 
     def test_baseline_overload_returns_load_history(self) -> None:
         history = baseline_overload_history(
@@ -33,7 +33,7 @@ class TestLoadHistoryHelpers(unittest.TestCase):
 
         self.assertIsInstance(history, LoadHistory)
         self.assertEqual(len(history), 5)
-        self.assertEqual(float(history.stress_max[2]), 150.0)
+        self.assertEqual(float(history.max_stresses[2]), 150.0)
 
 
 if __name__ == "__main__":

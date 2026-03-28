@@ -127,7 +127,7 @@ def simulate_crack_growth(
                 fracture_index = i
                 break
             rate = law.crack_growth_rate(base_input)
-            da = rate
+            da = rate * cycle.count
             steps.append(
                 CrackGrowthStep(
                     index=i,
@@ -180,7 +180,7 @@ def simulate_crack_growth(
             main_rate = main_rate_unscaled * main_factor * interaction.rate_multiplier
 
             rate = max(0.0, main_rate - correction_rate)
-            da = rate
+            da = rate * cycle.count
             if da < 0.0:
                 raise RuntimeError("Crack-growth law returned a negative crack increment.")
 
