@@ -22,6 +22,7 @@ classifiers = [
   "Topic :: Scientific/Engineering",
 ]
 dependencies = [
+  "fatpack>=0.7",
   "numpy>=1.24",
 ]
 
