@@ -49,10 +49,10 @@ print(result.final_crack_length)
 ## Rainflow counting
 
 ```python
-from lefm import fatpack_rainflow_count
+from lefm import find_loadcycles
 
 signal = [0.0, 50.0, 10.0, 100.0, 30.0, 80.0, 0.0]
-cycles = fatpack_rainflow_count(signal)
+cycles = find_loadcycles(signal)
 print(len(cycles), cycles[0].stress_min, cycles[0].stress_max)
 ```
 

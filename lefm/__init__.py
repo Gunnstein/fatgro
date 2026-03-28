@@ -1,5 +1,5 @@
 from . import interaction, types
-from .counting import fatpack_rainflow_count
+from .counting import find_loadcycles
 from .cracklaws import CrackGrowthLaw, ParisLaw, WalkerLaw
 from .interaction import YieldZoneModel
 from .types import LoadCycle, LoadHistory
@@ -28,7 +28,7 @@ __all__ = [
 	"GeneralizedWillenborgModel",
 	"LoadCycle",
 	"LoadHistory",
-	"fatpack_rainflow_count",
+	"find_loadcycles",
 	"YieldZoneModel",
 	"simulate_crack_growth",
 	"find_roots",

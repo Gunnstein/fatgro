@@ -13,7 +13,7 @@ import numpy as np
 from .types import LoadCycle, LoadHistory
 
 
-def fatpack_rainflow_count(
+def find_loadcycles(
     stress_history: Sequence[float],
     *,
     bins: int = 2**16,
@@ -25,7 +25,7 @@ def fatpack_rainflow_count(
     stress_history
         Sequence of stress values forming a time history.
     bins
-        Number of bins used by :func:`fatpack.find_rainflow_ranges`.
+        Number of load levels used by :func:`fatpack.find_rainflow_ranges`.
 
     Returns
     -------
