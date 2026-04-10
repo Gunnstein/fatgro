@@ -1,6 +1,6 @@
 from . import interaction, types
 from .counting import find_rainflow_loadcycles
-from .cracklaws import CrackGrowthLaw, ParisLaw, WalkerLaw
+from .cracklaws import CrackGrowthLaw, ParisLaw, WalkerLaw, KlesnilLukasLaw
 from .interaction import YieldZoneModel
 from .types import LoadCycle, LoadHistory
 from .geometry import (
@@ -21,6 +21,7 @@ __all__ = [
 	"InfinitePlateGeometry",
 	"CenterCrackFiniteWidthGeometry",
 	"SingleEdgeCrackTensionGeometry",
+    "KlesnilLukasLaw",
 	"ParisLaw",
 	"WalkerLaw",
 	"WheelerModel",

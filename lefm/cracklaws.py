@@ -70,7 +70,46 @@ class ParisLaw(CrackGrowthLaw):
         if delta_K <= self.delta_K_threshold:
             return 0.0
         return self.C * delta_K ** self.m
+    
+    
+@dataclass(frozen=True)
+class KlesnilLukasLaw(CrackGrowthLaw):
+    """Klesnil-Lukas crack growth law with threshold sensitivity.
 
+    The Klesnil-Lukas crack growth law as developed for symmetric loading to
+    include transition to and the influence of the threshold.
+
+        da/dN = C * (ΔK**m - ΔK_th**m)
+
+    Several authors have later used this model in asymmetric loading, e.g.
+    Huang-Moan-Cui in their Overload-Underload interaction model.
+
+
+    References
+    ----------
+    Klesnil, M., Lukáš, P., 1972. Influence of strength and stress history on 
+    growth and stabilisation of fatigue cracks. 
+    Engineering Fracture Mechanics 4, 77–92. 
+    https://doi.org/10.1016/0013-7944(72)90078-1
+
+    Huang, X., Moan, T., Cui, W., 2008. An engineering model of fatigue 
+    crack growth under variable amplitude loading. 
+    International Journal of Fatigue 30, 2–10. 
+    https://doi.org/10.1016/j.ijfatigue.2007.03.004
+
+    """
+
+    C: float
+    m: float
+    delta_Kth: float
+
+    def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
+        self._check_K_max_fracture(inp)
+        delta_K = inp.delta_K
+        if delta_K <= self.delta_Kth:
+            return 0.0
+        return self.C * (delta_K**self.m - self.delta_Kth**self.m)
+    
 
 @dataclass(frozen=True)
 class WalkerLaw(CrackGrowthLaw):
