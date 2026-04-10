@@ -1,3 +1,4 @@
+import inspect
 import math
 import unittest
 
@@ -48,6 +49,31 @@ class TestGeometry(unittest.TestCase):
         actual = geom.stress_intensity(sigma, crack_length)
 
         self.assertTrue(math.isclose(actual, expected, rel_tol=1e-12, abs_tol=0.0))
+
+    def test_crack_growth_input_is_geometry_and_cycle_only(self) -> None:
+        geom = InfinitePlateGeometry(Y0=1.12)
+        cycle_stress_min = 10.0
+        cycle_stress_max = 100.0
+        crack_length = 1.0e-3
+
+        signature = inspect.signature(geom.crack_growth_input)
+        self.assertEqual(list(signature.parameters), ["crack_length", "cycle"])
+
+        from lefm.types import LoadCycle
+
+        cycle = LoadCycle(stress_min=cycle_stress_min, stress_max=cycle_stress_max)
+        inp = geom.crack_growth_input(crack_length, cycle)
+
+        scale = geom.Y0 * math.sqrt(math.pi * crack_length)
+        expected_k_min = scale * cycle_stress_min
+        expected_k_max = scale * cycle_stress_max
+
+        self.assertTrue(math.isclose(inp.K_min, expected_k_min, rel_tol=1e-12, abs_tol=0.0))
+        self.assertTrue(math.isclose(inp.K_max, expected_k_max, rel_tol=1e-12, abs_tol=0.0))
+        self.assertTrue(math.isclose(inp.delta_K, expected_k_max - expected_k_min, rel_tol=1e-12, abs_tol=0.0))
+        self.assertTrue(math.isclose(inp.R, cycle_stress_min / cycle_stress_max, rel_tol=1e-12, abs_tol=0.0))
+        self.assertIsNone(inp.delta_K_eff)
+        self.assertIsNone(inp.K_op)
 
     def test_critical_crack_length_infinite_plate(self) -> None:
         geom = InfinitePlateGeometry(Y0=1.12)

@@ -23,9 +23,11 @@ SingleEdgeCrackTensionGeometry
 
 All geometries also expose:
 
-* :meth:`~Geometry.crack_growth_input` — derives a
+* :meth:`~Geometry.crack_growth_input` — derives the nominal
     :class:`~lefm.types.CrackGrowthInput` (``K_min``, ``K_max``, ``ΔK``,
-    ``R``) from a nominal :class:`~lefm.types.LoadCycle` and crack length.
+    ``R``) from a :class:`~lefm.types.LoadCycle` and crack length.
+    Effective quantities such as ``ΔK_eff`` and ``K_op`` are added later
+    by interaction or crack-closure models when needed.
 * :meth:`~Geometry.critical_crack_length` — finds the crack length at
     which ``K_max`` first reaches ``Kc`` using :func:`~lefm.utils.find_roots`.
 """
@@ -87,11 +89,8 @@ class Geometry(ABC):
         self,
         crack_length: float,
         cycle: LoadCycle,
-        *,
-        delta_K_eff: float | None = None,
-        K_op: float | None = None,
     ) -> CrackGrowthInput:
-        """Build a :class:`CrackGrowthInput` from geometry and cycle data."""
+        """Build the nominal :class:`CrackGrowthInput` from geometry and cycle data."""
         if crack_length <= 0.0:
             raise ValueError("crack_length must be positive.")
         # Fast path for the base K relation K = Y(a) * sigma * sqrt(pi*a).
@@ -106,11 +105,11 @@ class Geometry(ABC):
             K_min = self.stress_intensity(cycle.stress_min, crack_length)
         return CrackGrowthInput(
             delta_K=K_max - K_min,
-            delta_K_eff=delta_K_eff,
+            delta_K_eff=None,
             K_min=K_min,
             K_max=K_max,
             R=cycle.R,
-            K_op=K_op,
+            K_op=None,
         )
 
 

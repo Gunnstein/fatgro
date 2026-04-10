@@ -13,7 +13,7 @@ import numpy as np
 from .types import LoadCycle, LoadHistory
 
 
-def find_loadcycles(
+def find_rainflow_loadcycles(
     stress_history: Sequence[float],
     *,
     bins: int = 2**16,
@@ -44,3 +44,5 @@ def find_loadcycles(
         for rng, mean in zip(ranges, means)
     ]
     return LoadHistory(cycles)
+
+

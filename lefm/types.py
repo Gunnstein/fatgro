@@ -146,8 +146,10 @@ class CrackGrowthInput:
     """Fracture-mechanics inputs used by crack-growth laws.
 
     In normal usage this object is created by
-    :meth:`lefm.geometry.Geometry.crack_growth_input`, which derives these
-    quantities from the current crack length and a nominal load cycle.
+    :meth:`lefm.geometry.Geometry.crack_growth_input`, which derives the
+    nominal quantities from the current crack length and load cycle.
+    Optional effective values such as ``delta_K_eff`` and ``K_op`` are
+    typically added later by interaction or crack-closure models.
 
     Parameters
     ----------
@@ -173,6 +175,21 @@ class CrackGrowthInput:
     R: float
     delta_K_eff: float | None = None
     K_op: float | None = None
+
+
+    @classmethod
+    def from_deltaK_and_R(cls, delta_K: float, R: float) -> CrackGrowthInput:
+        """Create a CrackGrowthInput from ΔK and R."""
+        K_max = delta_K / (1.0 - R) if R != 1.0 else float("inf")
+        K_min = R * K_max
+        return cls(delta_K=delta_K, K_min=K_min, K_max=K_max, R=R)
+
+    @classmethod
+    def from_Kmax_and_R(cls, K_max: float, R: float) -> CrackGrowthInput:
+        """Create a CrackGrowthInput from Kmax and R"""
+        delta_K = (1-R)*K_max
+        K_min = R * K_max
+        return cls(delta_K=delta_K, K_min=K_min, K_max=K_max, R=R)
 
 
 @dataclass(frozen=True, slots=True)
