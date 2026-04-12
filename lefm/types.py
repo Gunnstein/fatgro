@@ -18,20 +18,24 @@ LoadHistory
 CrackGrowthInput
     Fracture-mechanics quantities derived from a geometry and a load cycle.
     The canonical inputs are ``delta_K`` and ``R``; ``K_min`` and ``K_max``
-    are exposed as derived properties. Optional effective counterparts
-    ``delta_K_eff`` and ``K_op`` plus interaction diagnostics are also stored.
+    are exposed as derived properties.  An optional ``rate_multiplier``
+    scales the law result for Wheeler-type retardation models.
 
 CrackGrowthStep
     A single evaluated simulation step: index, crack length after growth,
-    incremental crack growth ``da``, the applied ``LoadCycle``, the
-    adjusted ``CrackGrowthInput`` used, and the calculated growth rate.
+    incremental crack growth ``da``, the applied ``LoadCycle``, geometric
+    and effective :class:`CrackGrowthInput` objects, and the growth rate.
+    ``input_effective`` is ``None`` when no interaction model was active;
+    the ``input`` property returns the effective input when present and the
+    geometric input otherwise.  ``interaction_active`` reflects whether
+    ``input_effective`` is set.
 
 CrackGrowthHistory
     Full simulation output: the list of :class:`CrackGrowthStep` objects
     plus scalar metadata (initial/final crack length, fracture flag).
     Convenience NumPy-array properties (``.crack_lengths``,
     ``.crack_growths``, ``.rates``, ``.delta_K``, ``.R``,
-    ``.effective_R``, ``.residual_K``) plus the cycle list
+    ``.rate_multipliers``, ``.interaction_active``) plus the cycle list
     (``.cycles``) allow direct plotting and vectorized post-processing.
 """
 from __future__ import annotations
@@ -137,8 +141,8 @@ class CrackGrowthInput:
     In normal usage this object is created by
     :meth:`lefm.geometry.Geometry.crack_growth_input`, which derives the
     nominal quantities from the current crack length and load cycle.
-    Optional effective values such as ``delta_K_eff`` and ``K_op`` are
-    typically added later by interaction or crack-closure models.
+    Interaction models produce a separate effective ``CrackGrowthInput``
+    stored alongside the geometric one in :class:`CrackGrowthStep`.
 
     Parameters
     ----------
@@ -147,33 +151,16 @@ class CrackGrowthInput:
     R
         Stress ratio, typically ``K_min / K_max``.
         The corresponding ``K_min`` and ``K_max`` are derived properties.
-    delta_K_eff
-        Optional effective stress-intensity range used by closure-aware
-        growth laws. If ``None``, laws typically fall back to ``delta_K``.
-    K_op
-        Optional crack-opening stress-intensity factor used to derive
-        effective loading metrics.
     rate_multiplier
         Multiplicative factor applied to the crack-growth law result when
         converting ``da/dN`` into a crack increment for the current step.
-        This can accumulate load-cycle counts and interaction-model effects.
-    residual_K
-        Optional residual stress-intensity contribution reported by
-        interaction models such as Willenborg.
-    effective_R
-        Optional effective stress ratio reported by the interaction model.
-    interaction_active
-        Whether an interaction model actively modified or scaled this step.
+        Wheeler-type interaction models set this below 1.0 to model
+        retardation.
     """
 
     delta_K: float
     R: float
-    delta_K_eff: float | None = None
-    K_op: float | None = None
     rate_multiplier: float = 1.0
-    residual_K: float = 0.0
-    effective_R: float | None = None
-    interaction_active: bool = False
 
     @property
     def K_min(self) -> float:
@@ -206,14 +193,33 @@ class CrackGrowthInput:
 
 @dataclass(frozen=True, slots=True)
 class CrackGrowthStep:
-    """One evaluated crack-growth step."""
+    """One evaluated crack-growth step.
+
+    ``input_geometric`` always holds the nominal fracture-mechanics inputs
+    produced by the geometry model.  ``input_effective`` holds the
+    interaction-model-adjusted inputs, or ``None`` when no interaction model
+    was used.  The ``input`` property resolves to ``input_effective`` when
+    set and to ``input_geometric`` otherwise, which is what crack-growth
+    laws and history accessors consume.
+    """
 
     index: int
     crack_length: float
     crack_growth: float
     cycle: LoadCycle
-    input: CrackGrowthInput
+    input_geometric: CrackGrowthInput
+    input_effective: CrackGrowthInput | None
     rate: float
+
+    @property
+    def input(self) -> CrackGrowthInput:
+        """Effective input if interaction was active, otherwise geometric."""
+        return self.input_effective if self.input_effective is not None else self.input_geometric
+
+    @property
+    def interaction_active(self) -> bool:
+        """True when an interaction model produced a separate effective input."""
+        return self.input_effective is not None
 
 
 @dataclass(frozen=True)
@@ -262,17 +268,6 @@ class CrackGrowthHistory:
         return np.asarray([s.input.R for s in self.steps], dtype=float)
 
     @property
-    def effective_R(self) -> np.ndarray:
-        """Effective stress ratio per step, with missing values set to NaN."""
-        return np.asarray(
-            [
-                np.nan if s.input.effective_R is None else s.input.effective_R
-                for s in self.steps
-            ],
-            dtype=float,
-        )
-
-    @property
-    def residual_K(self) -> np.ndarray:
-        """Residual stress-intensity contribution per step as an array."""
-        return np.asarray([s.input.residual_K for s in self.steps], dtype=float)
+    def interaction_active(self) -> np.ndarray:
+        """Boolean array: True at steps where an interaction model was active."""
+        return np.asarray([s.interaction_active for s in self.steps], dtype=bool)

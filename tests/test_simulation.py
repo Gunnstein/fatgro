@@ -27,7 +27,6 @@ class HalfRateInteractionModel(LoadInteractionModel):
         return replace(
             base_input,
             rate_multiplier=base_input.rate_multiplier * 0.5,
-            interaction_active=True,
         )
 
     def update_after_cycle(
@@ -92,7 +91,7 @@ class TestSimulation(unittest.TestCase):
         self.assertAlmostEqual(result.steps[0].rate, 1.5)
         self.assertAlmostEqual(result.steps[0].crack_growth, 3.0)
         self.assertAlmostEqual(result.rate_multipliers[0], 0.5)
-        self.assertTrue(result.steps[0].input.interaction_active)
+        self.assertTrue(result.steps[0].interaction_active)
 
 
 if __name__ == "__main__":

@@ -152,7 +152,6 @@ class WheelerModel(LoadInteractionModel):
         return replace(
             base_input,
             rate_multiplier=base_input.rate_multiplier * cp,
-            interaction_active=True,
         )
 
     def update_after_cycle(
@@ -232,9 +231,6 @@ class WillenborgModel(WheelerModel):
         return replace(
             base_input,
             R=R_eff,
-            residual_K=KR,
-            effective_R=R_eff,
-            interaction_active=True,
         )
 
 

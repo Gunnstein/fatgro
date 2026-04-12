@@ -9,7 +9,6 @@ class TestInteractionModels(unittest.TestCase):
         base_input = CrackGrowthInput.from_deltaK_and_R(12.0, 0.1)
 
         self.assertEqual(base_input.rate_multiplier, 1.0)
-        self.assertFalse(base_input.interaction_active)
 
     def test_wheeler_model_returns_base_input_without_saved_state(self) -> None:
         model = WheelerModel(sigma_y=300.0, m=1.5)
@@ -51,7 +50,6 @@ class TestInteractionModels(unittest.TestCase):
         )
 
         self.assertLess(adjusted.rate_multiplier, 1.0)
-        self.assertTrue(adjusted.interaction_active)
 
 
  

@@ -145,7 +145,8 @@ def simulate_crack_growth(
                 crack_length=a,
                 crack_growth=da,
                 cycle=cycle,
-                input=effective_input,
+                input_geometric=base_input,
+                input_effective=effective_input if interaction_model is not None else None,
                 rate=rate,
             )
         )

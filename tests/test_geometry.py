@@ -72,8 +72,6 @@ class TestGeometry(unittest.TestCase):
         self.assertTrue(math.isclose(inp.K_max, expected_k_max, rel_tol=1e-12, abs_tol=0.0))
         self.assertTrue(math.isclose(inp.delta_K, expected_k_max - expected_k_min, rel_tol=1e-12, abs_tol=0.0))
         self.assertTrue(math.isclose(inp.R, cycle_stress_min / cycle_stress_max, rel_tol=1e-12, abs_tol=0.0))
-        self.assertIsNone(inp.delta_K_eff)
-        self.assertIsNone(inp.K_op)
 
     def test_critical_crack_length_infinite_plate(self) -> None:
         geom = InfinitePlateGeometry(Y0=1.12)

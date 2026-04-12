@@ -106,8 +106,6 @@ class Geometry(ABC):
         return CrackGrowthInput(
             delta_K=K_max - K_min,
             R=cycle.R,
-            delta_K_eff=None,
-            K_op=None,
         )
 
 
