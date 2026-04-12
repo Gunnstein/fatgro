@@ -1,41 +1,49 @@
 from . import interaction, types
 from .counting import find_rainflow_loadcycles
-from .cracklaws import CrackGrowthLaw, ParisLaw, WalkerLaw, KlesnilLukasLaw
-from .interaction import YieldZoneModel
-from .types import LoadCycle, LoadHistory
+from .cracklaws import CrackGrowthLaw, KlesnilLukasLaw, ParisLaw, WalkerLaw
 from .geometry import (
-	CenterCrackFiniteWidthGeometry,
-	Geometry,
-	InfinitePlateGeometry,
-	SingleEdgeCrackTensionGeometry,
+    CenterCrackFiniteWidthGeometry,
+    Geometry,
+    InfinitePlateGeometry,
+    SingleEdgeCrackTensionGeometry,
 )
-from .retardation import GeneralizedWillenborgModel, WheelerModel, WillenborgModel
+from .interaction import (
+    GeneralizedWillenborgModel,
+    LoadInteractionModel,
+    LoadInteractionState,
+    WheelerModel,
+    WillenborgModel,
+    YieldZoneState,
+)
 from .simulation import simulate_crack_growth
+from .types import LoadCycle, LoadHistory
 from .utils import baseline_overload_history, constant_amplitude_history, find_roots
 
-__version__ = "0.2.5"
+__version__ = "0.2.6"
 
 __all__ = [
-	"CrackGrowthLaw",
-	"Geometry",
-	"InfinitePlateGeometry",
-	"CenterCrackFiniteWidthGeometry",
-	"SingleEdgeCrackTensionGeometry",
+    "CrackGrowthLaw",
+    "Geometry",
+    "InfinitePlateGeometry",
+    "CenterCrackFiniteWidthGeometry",
+    "SingleEdgeCrackTensionGeometry",
     "KlesnilLukasLaw",
-	"ParisLaw",
-	"WalkerLaw",
-	"WheelerModel",
-	"WillenborgModel",
-	"GeneralizedWillenborgModel",
-	"LoadCycle",
-	"LoadHistory",
-	"find_rainflow_loadcycles",
-	"YieldZoneModel",
-	"simulate_crack_growth",
-	"find_roots",
-	"constant_amplitude_history",
-	"baseline_overload_history",
-	"interaction",
-	"types",
-	"__version__",
+    "ParisLaw",
+    "WalkerLaw",
+    "LoadInteractionModel",
+    "LoadInteractionState",
+    "YieldZoneState",
+    "WheelerModel",
+    "WillenborgModel",
+    "GeneralizedWillenborgModel",
+    "LoadCycle",
+    "LoadHistory",
+    "find_rainflow_loadcycles",
+    "simulate_crack_growth",
+    "find_roots",
+    "constant_amplitude_history",
+    "baseline_overload_history",
+    "interaction",
+    "types",
+    "__version__",
 ]

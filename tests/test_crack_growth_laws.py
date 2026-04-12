@@ -9,8 +9,6 @@ class TestCrackGrowthLaws(unittest.TestCase):
     def test_walker_reduces_to_paris_when_gamma_is_one(self) -> None:
         inp = CrackGrowthInput(
             delta_K=12.0,
-            K_min=2.0,
-            K_max=14.0,
             R=2.0 / 14.0,
         )
 
@@ -25,8 +23,6 @@ class TestCrackGrowthLaws(unittest.TestCase):
     def test_fracture_cap_check_is_shared_by_base_class(self) -> None:
         inp = CrackGrowthInput(
             delta_K=12.0,
-            K_min=2.0,
-            K_max=14.0,
             R=2.0 / 14.0,
         )
 

@@ -105,10 +105,8 @@ class Geometry(ABC):
             K_min = self.stress_intensity(cycle.stress_min, crack_length)
         return CrackGrowthInput(
             delta_K=K_max - K_min,
-            delta_K_eff=None,
-            K_min=K_min,
-            K_max=K_max,
             R=cycle.R,
+            delta_K_eff=None,
             K_op=None,
         )
 

@@ -8,8 +8,8 @@ history:
     current crack length via
     :meth:`~lefm.geometry.Geometry.crack_growth_input`.
 2. **Interaction** — pass the nominal inputs through the optional
-    :class:`~lefm.interaction.LoadInteractionModel` to obtain the
-    (possibly retarded) :class:`~lefm.types.InteractionResult`.
+    :class:`~lefm.interaction.LoadInteractionModel` to obtain an adjusted
+    :class:`~lefm.types.CrackGrowthInput`.
 3. **Crack-growth law** — evaluate ``da/dN`` from the adjusted inputs
     via :meth:`~lefm.cracklaws.CrackGrowthLaw.crack_growth_rate`.
 4. **Fracture check** — if the optional ``Kc`` argument is provided and
@@ -28,8 +28,7 @@ from collections.abc import Sequence
 from .cracklaws import CrackGrowthLaw
 from .geometry import Geometry
 from .interaction import LoadInteractionModel
-from .types import CrackGrowthHistory, CrackGrowthStep, InteractionResult, LoadCycle
-
+from .types import CrackGrowthHistory, CrackGrowthStep, LoadCycle
 
 
 def simulate_crack_growth(
@@ -65,8 +64,8 @@ def simulate_crack_growth(
         :attr:`~lefm.types.CrackGrowthHistory.terminated_by_fracture` is
         set to ``True``.
     interaction_model:
-        Optional load-interaction (retardation/acceleration) model.  When
-        supplied its :meth:`~lefm.interaction.LoadInteractionModel.reset`
+        Optional load-interaction (retardation/acceleration) model. When
+        supplied, its :meth:`~lefm.interaction.LoadInteractionModel.reset`
         is called at the beginning of the simulation and its
         :meth:`~lefm.interaction.LoadInteractionModel.update_after_cycle`
         is called after every cycle.
@@ -75,10 +74,11 @@ def simulate_crack_growth(
     -------
     CrackGrowthHistory
         Complete record of every simulation step, including crack lengths,
-        growth increments, rates, stress-intensity parameters, and
-        interaction results.  The history object also exposes convenient
-        NumPy-array properties (e.g. ``.crack_lengths``, ``.delta_K``,
-        ``.rates``) for post-processing and plotting.
+        growth increments, rates, stress-intensity parameters, and any
+        interaction diagnostics embedded in the step inputs. The history
+        object also exposes convenient NumPy-array properties (e.g.
+        ``.crack_lengths``, ``.delta_K``, ``.rates``) for post-processing
+        and plotting.
 
     Raises
     ------
@@ -110,60 +110,43 @@ def simulate_crack_growth(
     terminated_by_fracture = False
     fracture_index: int | None = None
 
-    if interaction_model is None:
-        for i, cycle in enumerate(history):
-            base_input = geometry.crack_growth_input(a, cycle)
-            if Kc is not None and base_input.K_max >= Kc:
-                terminated_by_fracture = True
-                fracture_index = i
-                break
-            rate = law.crack_growth_rate(base_input)
-            da = rate * cycle.count
-            steps.append(
-                CrackGrowthStep(
-                    index=i,
-                    crack_length=a,
-                    crack_growth=da,
-                    cycle=cycle,
-                    input=base_input,
-                    interaction=InteractionResult(input=base_input),
-                    rate=rate,
-                )
-            )
-            a += da
-    else:
-        for i, cycle in enumerate(history):
-            base_input = geometry.crack_growth_input(a, cycle)
-            interaction = interaction_model.interaction(
+    for i, cycle in enumerate(history):
+        base_input = geometry.crack_growth_input(a, cycle)
+
+        effective_input = (
+            base_input
+            if interaction_model is None
+            else interaction_model.interaction(
                 geometry=geometry,
                 crack_length=a,
                 cycle=cycle,
                 base_input=base_input,
             )
+        )
 
-            if Kc is not None and interaction.input.K_max >= Kc:
-                terminated_by_fracture = True
-                fracture_index = i
-                break
+        if Kc is not None and effective_input.K_max >= Kc:
+            terminated_by_fracture = True
+            fracture_index = i
+            break
 
-            rate = law.crack_growth_rate(interaction.input) * interaction.rate_multiplier
-            da = rate * cycle.count
-            if da < 0.0:
-                raise RuntimeError("Crack-growth law returned a negative crack increment.")
+        rate = law.crack_growth_rate(effective_input) * effective_input.rate_multiplier 
+        da = rate * cycle.count
+        if da < 0.0:
+            raise RuntimeError("Crack-growth law returned a negative crack increment.")
 
-            steps.append(
-                CrackGrowthStep(
-                    index=i,
-                    crack_length=a,
-                    crack_growth=da,
-                    cycle=cycle,
-                    input=interaction.input,
-                    interaction=interaction,
-                    rate=rate,
-                )
+        steps.append(
+            CrackGrowthStep(
+                index=i,
+                crack_length=a,
+                crack_growth=da,
+                cycle=cycle,
+                input=effective_input,
+                rate=rate,
             )
+        )
+        if interaction_model is not None:
             interaction_model.update_after_cycle(crack_length=a, base_input=base_input)
-            a += da
+        a += da
 
     return CrackGrowthHistory(
         initial_crack_length=initial_crack_length,

@@ -16,26 +16,15 @@ LoadHistory
     accessors for stress minima/maxima, range, mean, amplitude, and R.
 
 CrackGrowthInput
-    Fracture-mechanics quantities derived from a geometry and a load cycle:
-    ``delta_K``, ``K_min``, ``K_max``, ``R``, and optional effective
-    (closure-corrected) counterparts ``delta_K_eff`` and ``K_op``.
-
-OverloadState
-    Memory of the highest overload seen so far by a retardation model:
-    the crack length and ``K_max`` at the overload event together with
-    the resulting plastic-zone size.
-
-InteractionResult
-    Output of a :class:`~lefm.interaction.LoadInteractionModel`: the
-    (possibly adjusted) ``CrackGrowthInput``, a ``rate_multiplier``
-    (Wheeler-style), an optional ``residual_K`` (Willenborg-style), and
-    an ``effective_R`` diagnostic.
+    Fracture-mechanics quantities derived from a geometry and a load cycle.
+    The canonical inputs are ``delta_K`` and ``R``; ``K_min`` and ``K_max``
+    are exposed as derived properties. Optional effective counterparts
+    ``delta_K_eff`` and ``K_op`` plus interaction diagnostics are also stored.
 
 CrackGrowthStep
     A single evaluated simulation step: index, crack length after growth,
     incremental crack growth ``da``, the applied ``LoadCycle``, the
-    ``CrackGrowthInput`` and ``InteractionResult`` used, and the
-    calculated growth rate.
+    adjusted ``CrackGrowthInput`` used, and the calculated growth rate.
 
 CrackGrowthHistory
     Full simulation output: the list of :class:`CrackGrowthStep` objects
@@ -155,66 +144,64 @@ class CrackGrowthInput:
     ----------
     delta_K
         Stress-intensity range, ``K_max - K_min``.
-    K_min
-        Minimum stress-intensity factor for the cycle.
-    K_max
-        Maximum stress-intensity factor for the cycle.
     R
         Stress ratio, typically ``K_min / K_max``.
+        The corresponding ``K_min`` and ``K_max`` are derived properties.
     delta_K_eff
         Optional effective stress-intensity range used by closure-aware
         growth laws. If ``None``, laws typically fall back to ``delta_K``.
     K_op
         Optional crack-opening stress-intensity factor used to derive
         effective loading metrics.
+    rate_multiplier
+        Multiplicative factor applied to the crack-growth law result when
+        converting ``da/dN`` into a crack increment for the current step.
+        This can accumulate load-cycle counts and interaction-model effects.
+    residual_K
+        Optional residual stress-intensity contribution reported by
+        interaction models such as Willenborg.
+    effective_R
+        Optional effective stress ratio reported by the interaction model.
+    interaction_active
+        Whether an interaction model actively modified or scaled this step.
     """
 
     delta_K: float
-    K_min: float
-    K_max: float
     R: float
     delta_K_eff: float | None = None
     K_op: float | None = None
-
-
-    @classmethod
-    def from_deltaK_and_R(cls, delta_K: float, R: float) -> CrackGrowthInput:
-        """Create a CrackGrowthInput from ΔK and R."""
-        K_max = delta_K / (1.0 - R) if R != 1.0 else float("inf")
-        K_min = R * K_max
-        return cls(delta_K=delta_K, K_min=K_min, K_max=K_max, R=R)
-
-    @classmethod
-    def from_Kmax_and_R(cls, K_max: float, R: float) -> CrackGrowthInput:
-        """Create a CrackGrowthInput from Kmax and R"""
-        delta_K = (1-R)*K_max
-        K_min = R * K_max
-        return cls(delta_K=delta_K, K_min=K_min, K_max=K_max, R=R)
-
-
-@dataclass(frozen=True, slots=True)
-class OverloadState:
-    """Current governing overload memory for a retardation model."""
-
-    crack_length: float
-    K_max: float
-    plastic_zone_size: float
-
-    @property
-    def zone_boundary(self) -> float:
-        """Return ``crack_length + plastic_zone_size``."""
-        return self.crack_length + self.plastic_zone_size
-
-
-@dataclass(frozen=True, slots=True)
-class InteractionResult:
-    """Adjusted crack-growth input and retardation diagnostics."""
-
-    input: CrackGrowthInput
     rate_multiplier: float = 1.0
     residual_K: float = 0.0
     effective_R: float | None = None
-    active: bool = False
+    interaction_active: bool = False
+
+    @property
+    def K_min(self) -> float:
+        """Minimum stress-intensity factor for the cycle."""
+        return self.R / (1 - self.R) * self.delta_K if self.R != 1.0 else float("inf")
+
+    @property
+    def K_max(self) -> float:
+        """Maximum stress-intensity factor for the cycle."""
+        return self.delta_K / (1 - self.R) if self.R != 1.0 else float("inf")
+
+    @classmethod
+    def from_deltaK_and_R(cls, delta_K: float, R: float, **kwargs) -> CrackGrowthInput:
+        """Create a CrackGrowthInput from ``delta_K`` and ``R``."""
+        return cls(delta_K=delta_K, R=R, **kwargs)
+
+    @classmethod
+    def from_Kmax_and_R(cls, K_max: float, R: float, **kwargs) -> CrackGrowthInput:
+        """Create a CrackGrowthInput from ``K_max`` and ``R``."""
+        delta_K = (1 - R) * K_max
+        return cls(delta_K=delta_K, R=R, **kwargs)
+
+    @classmethod
+    def from_Kmax_and_Kmin(cls, K_max: float, K_min: float, **kwargs) -> CrackGrowthInput:
+        """Create a CrackGrowthInput from ``K_max`` and ``K_min``."""
+        delta_K = K_max - K_min
+        R = K_min / K_max if K_max != 0.0 else float("nan")
+        return cls(delta_K=delta_K, R=R, **kwargs)
 
 
 @dataclass(frozen=True, slots=True)
@@ -226,7 +213,6 @@ class CrackGrowthStep:
     crack_growth: float
     cycle: LoadCycle
     input: CrackGrowthInput
-    interaction: InteractionResult
     rate: float
 
 
@@ -256,6 +242,11 @@ class CrackGrowthHistory:
         return np.asarray([s.rate for s in self.steps], dtype=float)
 
     @property
+    def rate_multipliers(self) -> np.ndarray:
+        """Total per-step multiplier applied to the law rate."""
+        return np.asarray([s.input.rate_multiplier for s in self.steps], dtype=float)
+
+    @property
     def cycles(self) -> list[LoadCycle]:
         """Load cycle applied at each step."""
         return [s.cycle for s in self.steps]
@@ -263,19 +254,19 @@ class CrackGrowthHistory:
     @property
     def delta_K(self) -> np.ndarray:
         """ΔK used at each step (after interaction adjustment) as an array."""
-        return np.asarray([s.interaction.input.delta_K for s in self.steps], dtype=float)
+        return np.asarray([s.input.delta_K for s in self.steps], dtype=float)
 
     @property
     def R(self) -> np.ndarray:
         """Stress ratio R at each step (after interaction adjustment) as an array."""
-        return np.asarray([s.interaction.input.R for s in self.steps], dtype=float)
+        return np.asarray([s.input.R for s in self.steps], dtype=float)
 
     @property
     def effective_R(self) -> np.ndarray:
         """Effective stress ratio per step, with missing values set to NaN."""
         return np.asarray(
             [
-                np.nan if s.interaction.effective_R is None else s.interaction.effective_R
+                np.nan if s.input.effective_R is None else s.input.effective_R
                 for s in self.steps
             ],
             dtype=float,
@@ -284,4 +275,4 @@ class CrackGrowthHistory:
     @property
     def residual_K(self) -> np.ndarray:
         """Residual stress-intensity contribution per step as an array."""
-        return np.asarray([s.interaction.residual_K for s in self.steps], dtype=float)
+        return np.asarray([s.input.residual_K for s in self.steps], dtype=float)
