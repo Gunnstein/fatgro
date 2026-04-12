@@ -1,7 +1,6 @@
-"""Rainflow counting utilities built on fatpack.
+"""Rainflow cycle counting for extracting load cycles from load histories.
 
-This module provides a thin adapter from fatpack's rainflow output
-(range/mean representation) to :class:`lefm.types.LoadCycle` objects.
+
 """
 from __future__ import annotations
 
@@ -14,16 +13,16 @@ from .types import LoadCycle, LoadHistory
 
 
 def find_rainflow_loadcycles(
-    stress_history: Sequence[float],
+    load_history: Sequence[float],
     *,
     bins: int = 2**16,
 ) -> LoadHistory:
-    """Count rainflow cycles from a stress history using fatpack.
+    """Return cycles from a load history using rainflow cycle counting.
 
     Parameters
     ----------
-    stress_history
-        Sequence of stress values forming a time history.
+    load_history
+        Sequence of load values forming a time history.
     bins
         Number of load levels used by :func:`fatpack.find_rainflow_ranges`.
 
@@ -32,11 +31,11 @@ def find_rainflow_loadcycles(
     LoadHistory
         Counted cycles represented as :class:`LoadCycle` entries.
     """
-    signal = np.asarray(stress_history, dtype=float)
+    signal = np.asarray(load_history, dtype=float)
     if signal.ndim != 1:
-        raise ValueError("stress_history must be a one-dimensional sequence.")
+        raise ValueError("load_history must be a one-dimensional sequence.")
     if signal.size < 2:
-        raise ValueError("stress_history must contain at least two points.")
+        raise ValueError("load_history must contain at least two points.")
 
     ranges, means = fatpack.find_rainflow_ranges(signal, k=bins, return_means=True)
     cycles = [
