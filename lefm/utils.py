@@ -8,7 +8,7 @@ find_roots(f, x_min, x_max, ...)
     followed by bisection refinement.  Near-zero samples are treated as
     roots directly.  Duplicate roots closer than ``tol`` apart are merged.
     Useful for solving implicit equations such as finding the crack length
-    at which ``K(a) = Kc``.
+    at which ``K(a) = K_c``.
 
 Load-history helpers
 --------------------

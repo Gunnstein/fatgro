@@ -12,8 +12,9 @@ history:
     :class:`~lefm.types.CrackGrowthInput`.
 3. **Crack-growth law** — evaluate ``da/dN`` from the adjusted inputs
     via :meth:`~lefm.cracklaws.CrackGrowthLaw.crack_growth_rate`.
-4. **Fracture check** — if the optional ``Kc`` argument is provided and
-    ``K_max ≥ Kc`` before any growth is applied, the simulation terminates
+4. **Fracture check** — if the optional ``K_c`` argument is provided (or
+    if ``law.K_c`` is set) and ``K_max ≥ K_c`` before any growth is
+    applied, the simulation terminates
     immediately and ``CrackGrowthHistory.terminated_by_fracture`` is set.
 5. **Crack advance** — update ``a += da/dN``.
 
@@ -37,7 +38,7 @@ def simulate_crack_growth(
     history: Sequence[LoadCycle],
     *,
     initial_crack_length: float,
-    Kc: float | None = None,
+    K_c: float | None = None,
     interaction_model: LoadInteractionModel | None = None,
 ) -> CrackGrowthHistory:
     """Advance a crack through a load history.
@@ -57,10 +58,12 @@ def simulate_crack_growth(
     initial_crack_length:
         Starting half-crack or edge-crack length ``a₀`` (m or consistent
         units).  Must be positive.
-    Kc:
-        Optional fracture-toughness threshold ``Kc`` in the same units as
+    K_c:
+        Optional fracture-toughness threshold ``K_c`` in the same units as
         the stress-intensity factors produced by ``geometry``.  When
-        ``K_max ≥ Kc`` at the start of a cycle the simulation stops and
+        ``None``, the simulator falls back to ``law.K_c``.  If an effective
+        threshold is defined and ``K_max ≥ K_c`` at the start of a cycle,
+        the simulation stops and
         :attr:`~lefm.types.CrackGrowthHistory.terminated_by_fracture` is
         set to ``True``.
     interaction_model:
@@ -83,7 +86,7 @@ def simulate_crack_growth(
     Raises
     ------
     ValueError
-        If ``initial_crack_length`` or ``Kc`` (when provided) is not
+        If ``initial_crack_length`` or ``K_c`` (when provided or inferred)
         positive.
     RuntimeError
         If the crack-growth law returns a negative increment for any step.
@@ -99,8 +102,10 @@ def simulate_crack_growth(
     """
     if initial_crack_length <= 0.0:
         raise ValueError("initial_crack_length must be positive.")
-    if Kc is not None and Kc <= 0.0:
-        raise ValueError("Kc must be positive when provided.")
+
+    effective_K_c = K_c if K_c is not None else law.K_c
+    if effective_K_c is not None and effective_K_c <= 0.0:
+        raise ValueError("K_c must be positive when provided.")
 
     if interaction_model is not None:
         interaction_model.reset()
@@ -124,7 +129,7 @@ def simulate_crack_growth(
             )
         )
 
-        if Kc is not None and effective_input.K_max >= Kc:
+        if effective_K_c is not None and effective_input.K_max >= effective_K_c:
             terminated_by_fracture = True
             fracture_index = i
             break

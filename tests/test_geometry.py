@@ -78,12 +78,12 @@ class TestGeometry(unittest.TestCase):
     def test_critical_crack_length_infinite_plate(self) -> None:
         geom = InfinitePlateGeometry(Y0=1.12)
         sigma_max = 100.0
-        Kc = 30.0
+        K_c = 30.0
 
-        expected = (Kc / (geom.Y0 * sigma_max)) ** 2 / math.pi
+        expected = (K_c / (geom.Y0 * sigma_max)) ** 2 / math.pi
         actual = geom.critical_crack_length(
             sigma_max=sigma_max,
-            Kc=Kc,
+            K_c=K_c,
             crack_length_min=1e-6,
             crack_length_max=1.0,
             num_samples=2000,

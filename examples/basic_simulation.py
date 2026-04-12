@@ -57,7 +57,7 @@ def main() -> None:
     from lefm import simulate_crack_growth, constant_amplitude_history
 
     load_history =constant_amplitude_history(Smin, Smax, 1000000)
-    cgh = simulate_crack_growth(geometry, law, load_history, initial_crack_length=ai, Kc=KIc)
+    cgh = simulate_crack_growth(geometry, law, load_history, initial_crack_length=ai, K_c=KIc)
     
     if cgh.terminated_by_fracture:
         print(f"Fracture after {cgh.fracture_index} cycles.")

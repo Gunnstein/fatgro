@@ -8,25 +8,9 @@ growth per cycle ``da/dN`` in consistent units (typically m/cycle).
 Base class
 ----------
 CrackGrowthLaw
-    Abstract base.  Provides :meth:`~CrackGrowthLaw._check_K_max_fracture`,
-    which raises ``RuntimeError`` when ``K_max`` exceeds the optional
-    fracture-toughness cap ``K_max_fracture``.  Subclasses should call
-    this at the top of their ``crack_growth_rate`` implementation.
-    The ``use_effective`` flag (default ``True``) switches between the
-    nominal ``delta_K`` and the closure-corrected ``delta_K_eff`` when
-    available.
-
-Available laws
---------------
-ParisLaw
-    Classic Paris–Erdogan power law: ``da/dN = C · ΔK^m``.
-    Below ``delta_K_threshold`` the rate is zero; above ``K_max_fracture``
-    a ``RuntimeError`` is raised.
-
-WalkerLaw
-    Walker's R-ratio correction:
-    ``da/dN = C · [ΔK · (1 - R)^(γ - 1)]^m``.
-    Reduces exactly to Paris when ``γ = 1``.
+    Abstract base for constitutive ``da/dN`` relations.  The optional
+    fracture-toughness cap ``K_c`` is exposed for simulators to use as a
+    termination criterion.
 """
 from __future__ import annotations
 
@@ -40,50 +24,95 @@ class CrackGrowthLaw(ABC):
     """Abstract base class for fatigue crack-growth laws."""
 
     # Subclasses that define a fracture cap should override this.
-    K_max_fracture: float | None = None
+    K_c: float | None = None
 
     @abstractmethod
     def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
         """Return crack extension per cycle in m/cycle."""
 
-    def _check_K_max_fracture(self, inp: CrackGrowthInput) -> None:
-        """Raise if the law defines a fracture cap and ``K_max`` exceeds it."""
-        if self.K_max_fracture is not None and inp.K_max >= self.K_max_fracture:
-            raise RuntimeError(
-                f"K_max={inp.K_max:.6g} exceeds fracture cap {self.K_max_fracture:.6g}."
-            )
-
 
 @dataclass(frozen=True)
 class ParisLaw(CrackGrowthLaw):
-    """Paris-type crack-growth law driven by nominal or effective range."""
+    """Paris crack-growth law with optional threshold and fracture cap.
+
+    The classical Paris law relates crack growth rate to the stress-intensity
+    factor range:
+
+        da/dN = C * ΔK**m
+
+    Growth is suppressed when ΔK falls at or below the optional threshold
+    ``delta_K_th``.
+
+    Growth is infinite when K_max falls at or above optional fracture toughness
+    ``K_c``.
+
+    Arguments
+    ---------
+    C : float
+        The intercept parameter governing growth in region II.
+    m : float
+        The slope parameter governing growth in region II.
+    delta_K_th : Optional[float]
+        The threshold for crack growth, cracks do not propagate
+        below this stress intensity range.
+    K_c : Optional[float]
+        The fracture toughness of the material, the material fractures at and 
+        above this stress intensity. 
+
+    References
+    ----------
+
+    Paris, P., Erdogan, F., 1963. A Critical Analysis of Crack Propagation 
+    Laws. J. Basic Eng 85, 528–533. 
+    https://doi.org/10.1115/1.3656900
+
+    """
 
     C: float
     m: float
-    delta_K_threshold: float = 0.0
-    K_max_fracture: float | None = None
-    use_effective: bool = True
+    delta_K_th: float = 0.0
+    K_c: float | None = None
 
     def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
-        self._check_K_max_fracture(inp)
-        delta_K = inp.delta_K_eff if self.use_effective and inp.delta_K_eff is not None else inp.delta_K
-        if delta_K <= self.delta_K_threshold:
+        delta_K = inp.delta_K
+        if inp.delta_K <= self.delta_K_th:
             return 0.0
+        if (self.K_c is not None) and (inp.K_max >= self.K_c):
+            return float("inf")
         return self.C * delta_K ** self.m
     
     
 @dataclass(frozen=True)
 class KlesnilLukasLaw(CrackGrowthLaw):
-    """Klesnil-Lukas crack growth law with threshold sensitivity.
+    """Klesnil-Lukas crack growth law with threshold transition.
 
     The Klesnil-Lukas crack growth law as developed for symmetric loading to
-    include transition to and the influence of the threshold.
+    include stable crack growth (region II) and also the transition to crack 
+    growth threshold (region I).
 
         da/dN = C * (ΔK**m - ΔK_th**m)
 
     Several authors have later used this model in asymmetric loading, e.g.
     Huang-Moan-Cui in their Overload-Underload interaction model.
 
+    Growth is suppressed when ΔK falls at or below the threshold
+    ``delta_K_th``. 
+
+    Growth is infinite when K_max falls at or above fracture toughness
+    ``K_c``.
+
+    Arguments
+    ---------
+    C : float
+        The intercept parameter governing growth in region II.
+    m : float
+        The slope parameter governing growth in region II.
+    delta_K_th : float
+        The threshold for crack growth, cracks do not propagate
+        below this stress intensity range.
+    K_c : Optional[float]
+        The fracture toughness of the material, the material fractures at and 
+        above this stress intensity.
 
     References
     ----------
@@ -101,32 +130,58 @@ class KlesnilLukasLaw(CrackGrowthLaw):
 
     C: float
     m: float
-    delta_Kth: float
+    delta_K_th: float
+    K_c : float | None = None
 
     def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
-        self._check_K_max_fracture(inp)
-        delta_K = inp.delta_K
-        if delta_K <= self.delta_Kth:
+        if inp.delta_K <= self.delta_K_th:
             return 0.0
-        return self.C * (delta_K**self.m - self.delta_Kth**self.m)
+        if (self.K_c is not None) and (inp.K_max >= self.K_c):
+            return float("inf")
+        return self.C * (inp.delta_K**self.m - self.delta_K_th**self.m)
     
 
 @dataclass(frozen=True)
 class WalkerLaw(CrackGrowthLaw):
-    """Walker crack-growth law with stress-ratio correction."""
+    """Walker crack-growth law with stress-ratio correction.
+
+    The Walker model extends the Paris law by introducing an explicit
+    stress-ratio dependence through exponent ``gamma``:
+
+        da/dN = C * [ΔK / (1 - R)**(1 - gamma)]**m
+
+    Growth is suppressed when ΔK falls at or below the optional threshold
+    ``delta_K_th``.  This implementation assumes ``R < 1``, as required by
+    the denominator term.
+
+    Growth is infinite when K_max falls at or above fracture toughness
+    ``K_c``.
+
+    
+    Arguments
+    ---------
+    C : float
+        The intercept parameter governing growth in region II.
+    m : float
+        The slope parameter governing growth in region II.
+    delta_K_th : Optional[float]
+        The threshold for crack growth, cracks do not propagate
+        below this stress intensity range.
+    K_c : Optional[float]
+        The fracture toughness of the material, the material fractures at and 
+        above this stress intensity.
+    """
 
     C: float
     m: float
     gamma: float
-    delta_K_threshold: float = 0.0
-    K_max_fracture: float | None = None
-    use_effective: bool = True
+    delta_K_th: float = 0.0
+    K_c: float | None = None
 
     def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
-        self._check_K_max_fracture(inp)
-        delta_K = inp.delta_K_eff if self.use_effective and inp.delta_K_eff is not None else inp.delta_K
-        if delta_K <= self.delta_K_threshold:
+        delta_K = inp.delta_K
+        if delta_K <= self.delta_K_th:
             return 0.0
-        if (1.0 - inp.R) <= 0.0:
-            raise RuntimeError("Walker law is undefined for R >= 1.")
+        if (self.K_c is not None) and (inp.K_max >= self.K_c):
+            return float("inf")
         return self.C * (delta_K / (1 - inp.R) ** (1 - self.gamma)) ** self.m

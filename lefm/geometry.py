@@ -29,7 +29,7 @@ All geometries also expose:
     Effective quantities such as ``ΔK_eff`` and ``K_op`` are added later
     by interaction or crack-closure models when needed.
 * :meth:`~Geometry.critical_crack_length` — finds the crack length at
-    which ``K_max`` first reaches ``Kc`` using :func:`~lefm.utils.find_roots`.
+    which ``K_max`` first reaches ``K_c`` using :func:`~lefm.utils.find_roots`.
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ class Geometry(ABC):
     def critical_crack_length(
         self,
         sigma_max: float,
-        Kc: float,
+        K_c: float,
         crack_length_min: float,
         crack_length_max: float,
         *,
@@ -67,14 +67,14 @@ class Geometry(ABC):
         tol: float = 1e-10,
         max_iter: int = 100,
     ) -> float | None:
-        """Return the smallest crack length where ``K_max(a) = Kc``."""
+        """Return the smallest crack length where ``K_max(a) = K_c``."""
         if sigma_max <= 0.0:
             raise ValueError("sigma_max must be positive.")
-        if Kc <= 0.0:
-            raise ValueError("Kc must be positive.")
+        if K_c <= 0.0:
+            raise ValueError("K_c must be positive.")
 
         roots = find_roots(
-            lambda a: self.stress_intensity(sigma_max, a) - Kc,
+            lambda a: self.stress_intensity(sigma_max, a) - K_c,
             crack_length_min,
             crack_length_max,
             num_samples=num_samples,
