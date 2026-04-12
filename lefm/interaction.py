@@ -1,23 +1,23 @@
 """Load-interaction modelling
 
-Load interaction models account for the fact that crack growth is complicated
-by load interaction effects under variable amplitude loading. For example, a 
-tensile overload creates a compressive residual stress field ahead of the crack 
-tip that slows subsequent crack growth. 
+Load interaction models account for load interaction effects on crack growth
+ under variable amplitude loading. For example, a tensile overload creates a 
+ compressive residual stress field ahead of the crack tip that slows subsequent 
+ crack growth. 
 
 This package provides modelling of load interactions through a 
 LoadInteractionModel class which modifies the geometric CrackGrowthInput through
 an ``interaction`` method. The interaction model can also maintain internal state
-and update it after each cycle through the ``update_after_cycle`` method.
+(LoadInteractionState) and update it after each cycle through the 
+``update_after_cycle`` method.
 
-In this implementation, it is assumed that any interaction model will either
+In this implementation, any interaction model will either
 adjust the crack growth rate of the crack growth law by a rate multiplier, 
-such as Wheelers retardation model, or by providing an effective driving force 
-an effective stress intensity and stress ratio such as the Willenborg 
+such as Wheelers retardation model, or by providing an effective driving force,
+i.e. an effective stress intensity and stress ratio such as the Willenborg 
 retardation model.
 
-That is, the interaction model alters the CrackGrowthInput.rate_multiplier
-or CrackGrowthInput.delta_K, CrackGrowthInput.R, and related fields.
+That is, the interaction model alters the CrackGrowthInput.
 """
 from __future__ import annotations
 
