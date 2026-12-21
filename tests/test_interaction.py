@@ -6,30 +6,30 @@ from lefm.types import CrackGrowthInput, LoadCycle
 
 class TestInteractionModels(unittest.TestCase):
     def test_crack_growth_input_has_default_rate_multiplier(self) -> None:
-        base_input = CrackGrowthInput.from_deltaK_and_R(12.0, 0.1)
+        inp = CrackGrowthInput.from_deltaK_and_R(12.0, 0.1)
 
-        self.assertEqual(base_input.rate_multiplier, 1.0)
+        self.assertEqual(inp.rate_multiplier, 1.0)
 
-    def test_wheeler_model_returns_base_input_without_saved_state(self) -> None:
+    def test_wheeler_model_returns_inp_without_saved_state(self) -> None:
         model = WheelerModel(sigma_y=300.0, m=1.5)
         cycle = LoadCycle(stress_min=0.0, stress_max=100.0)
-        base_input = CrackGrowthInput.from_Kmax_and_R(10.0, 0.0)
+        inp = CrackGrowthInput.from_Kmax_and_R(10.0, 0.0)
 
         adjusted = model.interaction(
             geometry=None,
             crack_length=1.0,
             cycle=cycle,
-            base_input=base_input,
+            inp=inp,
         )
 
-        self.assertEqual(adjusted, base_input)
+        self.assertEqual(adjusted, inp)
 
     def test_wheeler_model_uses_builtin_irwin_estimate(self) -> None:
         model = WheelerModel(sigma_y=300.0, m=1.5)
-        base_input = CrackGrowthInput.from_Kmax_and_R(10.0, 0.0)
+        inp = CrackGrowthInput.from_Kmax_and_R(10.0, 0.0)
 
-        zone = model.plastic_zone_size(base_input)
-        model.update_after_cycle(crack_length=1.0, base_input=base_input)
+        zone = model.plastic_zone_size(inp)
+        model.update_after_cycle(crack_length=1.0, inp=inp)
 
         self.assertGreater(zone, 0.0)
         self.assertIsNotNone(model.state)
@@ -41,12 +41,12 @@ class TestInteractionModels(unittest.TestCase):
         current_input = CrackGrowthInput.from_Kmax_and_R(10.0, 0.0)
         cycle = LoadCycle(stress_min=0.0, stress_max=100.0)
 
-        model.update_after_cycle(crack_length=1.0, base_input=overload_input)
+        model.update_after_cycle(crack_length=1.0, inp=overload_input)
         adjusted = model.interaction(
             geometry=None,
             crack_length=1.0002,
             cycle=cycle,
-            base_input=current_input,
+            inp=current_input,
         )
 
         self.assertLess(adjusted.rate_multiplier, 1.0)

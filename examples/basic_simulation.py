@@ -42,7 +42,7 @@ def main() -> None:
     for N in range(10000000):
         if a >= ac:
             print(f"Fracture after {N} cycles.")
-            print(f"Fracture at crack length{a*1000:.3f}mm.")
+            print(f"Fracture at crack length {a*1000:.3f}mm.")
             break
         inp = geometry.crack_growth_input(a, lc)
         da = law.crack_growth_rate(inp) 

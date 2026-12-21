@@ -116,16 +116,16 @@ def simulate_crack_growth(
     fracture_index: int | None = None
 
     for i, cycle in enumerate(history):
-        base_input = geometry.crack_growth_input(a, cycle)
+        inp = geometry.crack_growth_input(a, cycle)
 
         effective_input = (
-            base_input
+            inp
             if interaction_model is None
             else interaction_model.interaction(
                 geometry=geometry,
                 crack_length=a,
                 cycle=cycle,
-                base_input=base_input,
+                inp=inp,
             )
         )
 
@@ -145,13 +145,13 @@ def simulate_crack_growth(
                 crack_length=a,
                 crack_growth=da,
                 cycle=cycle,
-                input_geometric=base_input,
+                input_geometric=inp,
                 input_effective=effective_input if interaction_model is not None else None,
                 rate=rate,
             )
         )
         if interaction_model is not None:
-            interaction_model.update_after_cycle(crack_length=a, base_input=base_input)
+            interaction_model.update_after_cycle(crack_length=a, inp=inp)
         a += da
 
     return CrackGrowthHistory(

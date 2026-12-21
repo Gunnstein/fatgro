@@ -173,11 +173,6 @@ class CrackGrowthInput:
         return self.delta_K / (1 - self.R) if self.R != 1.0 else float("inf")
 
     @classmethod
-    def from_deltaK_and_R(cls, delta_K: float, R: float, **kwargs) -> CrackGrowthInput:
-        """Create a CrackGrowthInput from ``delta_K`` and ``R``."""
-        return cls(delta_K=delta_K, R=R, **kwargs)
-
-    @classmethod
     def from_Kmax_and_R(cls, K_max: float, R: float, **kwargs) -> CrackGrowthInput:
         """Create a CrackGrowthInput from ``K_max`` and ``R``."""
         delta_K = (1 - R) * K_max

@@ -40,7 +40,7 @@ class YieldZoneState(LoadInteractionState):
 
     crack_length: float
     plastic_zone_size: float
-    base_input : CrackGrowthInput
+    inp : CrackGrowthInput
 
     @property
     def zone_boundary(self) -> float:
@@ -64,7 +64,7 @@ class LoadInteractionModel(ABC):
         geometry: Geometry,
         crack_length: float,
         cycle: LoadCycle,
-        base_input: CrackGrowthInput,
+        inp: CrackGrowthInput,
     ) -> CrackGrowthInput:
         """Return the effective crack-growth input for the current step."""
 
@@ -73,7 +73,7 @@ class LoadInteractionModel(ABC):
         self,
         *,
         crack_length: float,
-        base_input: CrackGrowthInput,
+        inp: CrackGrowthInput,
     ) -> None:
         """Update load-interaction memory after evaluating the current cycle."""
 
@@ -108,9 +108,9 @@ class WheelerModel(LoadInteractionModel):
         self.state: YieldZoneState | None = None
         self.m = m
 
-    def plastic_zone_size(self, base_input: CrackGrowthInput) -> float:
+    def plastic_zone_size(self, inp: CrackGrowthInput) -> float:
         """Return the plastic-zone size for the supplied crack-growth state."""
-        K_max = base_input.K_max
+        K_max = inp.K_max
         alpha = 1.0 / (2.0 * math.pi) if self.constraint == "plane_stress" else 1.0 / (6.0 * math.pi)
         if K_max <= 0.0:
             return 0.0
@@ -120,7 +120,7 @@ class WheelerModel(LoadInteractionModel):
         return YieldZoneState(
             crack_length=crack_length,
             plastic_zone_size=self.plastic_zone_size(inp),
-            base_input=inp,
+            inp=inp,
         )
 
     def _active_state(self, crack_length: float, current_zone: float) -> YieldZoneState | None:
@@ -137,30 +137,30 @@ class WheelerModel(LoadInteractionModel):
         geometry: Geometry,
         crack_length: float,
         cycle: LoadCycle,
-        base_input: CrackGrowthInput,
+        inp: CrackGrowthInput,
     ) -> CrackGrowthInput:
-        current_zone = self.plastic_zone_size(base_input)
+        current_zone = self.plastic_zone_size(inp)
         state = self._active_state(crack_length, current_zone)
         if state is None or current_zone <= 0.0:
-            return base_input
+            return inp
 
         remaining = state.zone_boundary - crack_length
         if remaining <= 0.0:
-            return base_input
+            return inp
 
-        cp = min(1.0, max(0.0, (current_zone / remaining) ** self.m))
+        cp = min(1.0, (current_zone / remaining) ** self.m)
         return replace(
-            base_input,
-            rate_multiplier=base_input.rate_multiplier * cp,
+            inp,
+            rate_multiplier=inp.rate_multiplier * cp,
         )
 
     def update_after_cycle(
         self,
         *,
         crack_length: float,
-        base_input: CrackGrowthInput,
+        inp: CrackGrowthInput,
     ) -> None:
-        candidate = self.find_state(crack_length, base_input)
+        candidate = self.find_state(crack_length, inp)
         if candidate.plastic_zone_size <= 0.0:
             return None
         if self.state is None or candidate.zone_boundary > self.state.zone_boundary:
@@ -201,7 +201,7 @@ class WillenborgModel(WheelerModel):
         if state is None or state.plastic_zone_size <= 0.0:
             return 0.0
 
-        K_max_ol = state.base_input.K_max
+        K_max_ol = state.inp.K_max
         a_ol = state.crack_length
         rp_ol = state.plastic_zone_size
         K_max_i = inp.K_max
@@ -217,19 +217,19 @@ class WillenborgModel(WheelerModel):
         geometry: Geometry,
         crack_length: float,
         cycle: LoadCycle,
-        base_input: CrackGrowthInput,
+        inp: CrackGrowthInput,
     ) -> CrackGrowthInput:
-        current_zone = self.plastic_zone_size(base_input)
+        current_zone = self.plastic_zone_size(inp)
         state = self._active_state(crack_length, current_zone)
         if state is None:
-            return base_input
+            return inp
 
-        KR = self.KR(crack_length, base_input)
-        K_max_eff = base_input.K_max - KR
-        K_min_eff = base_input.K_min - KR
+        KR = self.KR(crack_length, inp)
+        K_max_eff = inp.K_max - KR
+        K_min_eff = inp.K_min - KR
         R_eff = float("nan") if K_max_eff == 0.0 else K_min_eff / K_max_eff
         return replace(
-            base_input,
+            inp,
             R=R_eff,
         )
 

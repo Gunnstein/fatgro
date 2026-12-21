@@ -22,18 +22,18 @@ class HalfRateInteractionModel(LoadInteractionModel):
         geometry,
         crack_length: float,
         cycle: LoadCycle,
-        base_input: CrackGrowthInput,
+        inp: CrackGrowthInput,
     ) -> CrackGrowthInput:
         return replace(
-            base_input,
-            rate_multiplier=base_input.rate_multiplier * 0.5,
+            inp,
+            rate_multiplier=inp.rate_multiplier * 0.5,
         )
 
     def update_after_cycle(
         self,
         *,
         crack_length: float,
-        base_input: CrackGrowthInput,
+        inp: CrackGrowthInput,
     ) -> None:
         return None
 
