@@ -1,0 +1,17 @@
+*
+!examples/
+!examples/*
+!docs/
+!docs/logo/
+!docs/logo/*.svg
+!fatgro/
+!fatgro/*
+!tests/
+!tests/*
+!LICENSE
+!README.md
+!pyproject.toml
+!.github/
+!.github/workflows/
+!.github/workflows/*.yml
+!.gitignore
