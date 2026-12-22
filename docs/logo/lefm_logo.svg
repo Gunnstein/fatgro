@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 289 128" width="289" height="128">
+  <title>lefm</title>
+  <rect width="289" height="128" rx="24" fill="#ffffff"/>
+  <g transform="translate(14 14) scale(0.78)">
+    <polyline points="14,44 34,54 52,44 68,55 86,64 68,75 52,72 34,88 14,84" fill="none" stroke="#000000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="98" y1="64" x2="118" y2="64" stroke="#000000" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8"/>
+    <path d="M14 44 V10 M6 18 L14 10 L22 18" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 84 V118 M6 110 L14 118 L22 110" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="14" cy="44" r="7" fill="#000000"/>
+    <circle cx="14" cy="84" r="7" fill="#000000"/>
+    <circle cx="86" cy="64" r="7" fill="#ffffff" stroke="#000000" stroke-width="4"/>
+  </g>
+  <text x="128" y="86" font-family="Helvetica, Arial, sans-serif" font-size="66" font-weight="bold" letter-spacing="-1" fill="#000000">lefm</text>
+</svg>

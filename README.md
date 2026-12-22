@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/gunnstein/lefm/main/docs/logo/lefm_logo.svg" width="256" alt="lefm">
+
 # lefm
 
 Linear-elastic fracture mechanics utilities for fatigue crack growth, load interaction, and overload-retardation studies.
