@@ -392,7 +392,7 @@ class NasgroWillenborgModel(_NasgroZoneMixin, WillenborgModel):
     reaches SOLR.
 
     The law must depend on stress ratio also for R < 0, normally it is the
-    :class:`~lefm.cracklaws.NasgroLaw` that the threshold is taken from.
+    :class:`~fatgro.cracklaws.NasgroLaw` that the threshold is taken from.
 
     Arguments
     ---------
@@ -614,8 +614,8 @@ class HuangMoanModel(LoadInteractionModel):
     R=0. The returned input has R=0, so parameters fitted at another stress
     ratio would count part of the stress ratio effect twice.
 
-    The reference uses :class:`~lefm.cracklaws.KlesnilLukasLaw`, which becomes
-    :class:`~lefm.cracklaws.ParisLaw` when delta_K_th=0. The factors scale ΔK
+    The reference uses :class:`~fatgro.cracklaws.KlesnilLukasLaw`, which becomes
+    :class:`~fatgro.cracklaws.ParisLaw` when delta_K_th=0. The factors scale ΔK
     and not the rate, hence the crack arrests when ΔK_eq0 falls below the
     threshold of the law. A law without threshold never predicts arrest, and
     underestimates the retardation when ΔK_eq0 approaches the threshold.
@@ -642,7 +642,7 @@ class HuangMoanModel(LoadInteractionModel):
     ``stress_max`` and low ``stress_min``, whereas for an underload followed by
     an overload the low ``stress_min`` belongs to the cycle before the overload.
     The order of the cycles matters, use ``preserve_order=True`` with
-    :func:`~lefm.counting.find_rainflow_loadcycles`. The valley of a rainflow cycle
+    :func:`~fatgro.counting.find_rainflow_loadcycles`. The valley of a rainflow cycle
     may still occur before its peak, i.e. an underload before an overload is
     treated as if it follows the overload.
 

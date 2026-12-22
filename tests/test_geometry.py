@@ -2,7 +2,7 @@ import inspect
 import math
 import unittest
 
-from lefm import (
+from fatgro import (
     CenterCrackFiniteWidthGeometry,
     InfinitePlateGeometry,
     SingleEdgeCrackTensionGeometry,
@@ -59,7 +59,7 @@ class TestGeometry(unittest.TestCase):
         signature = inspect.signature(geom.crack_growth_input)
         self.assertEqual(list(signature.parameters), ["crack_length", "cycle"])
 
-        from lefm.types import LoadCycle
+        from fatgro.types import LoadCycle
 
         cycle = LoadCycle(stress_min=cycle_stress_min, stress_max=cycle_stress_max)
         inp = geom.crack_growth_input(crack_length, cycle)

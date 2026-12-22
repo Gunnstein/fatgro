@@ -13,7 +13,7 @@ find_roots(f, x_min, x_max, ...)
 Load-history helpers
 --------------------
 constant_amplitude_history(stress_min, stress_max, n_cycles, ...)
-    Returns a list of ``n_cycles`` identical :class:`~lefm.types.LoadCycle`
+    Returns a list of ``n_cycles`` identical :class:`~fatgro.types.LoadCycle`
     objects — the simplest possible fatigue load history.
 
 baseline_overload_history(stress_min, stress_max, n_pre, overload_stress_max, n_post, ...)

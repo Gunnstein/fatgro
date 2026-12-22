@@ -2,7 +2,7 @@
 
 Each law subclasses :class:`CrackGrowthLaw` and implements
 :meth:`~CrackGrowthLaw.crack_growth_rate`, which accepts a
-:class:`~lefm.types.CrackGrowthInput` and returns the incremental crack
+:class:`~fatgro.types.CrackGrowthInput` and returns the incremental crack
 growth per cycle ``da/dN`` in consistent units (typically m/cycle).
 
 Base class

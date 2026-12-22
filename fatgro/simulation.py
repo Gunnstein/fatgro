@@ -1,17 +1,17 @@
 """Cycle-by-cycle fatigue crack-growth simulation engine.
 
 The single public function :func:`simulate_crack_growth` drives the
-following loop for every :class:`~lefm.types.LoadCycle` in the supplied
+following loop for every :class:`~fatgro.types.LoadCycle` in the supplied
 history:
 
 1. **Geometry** — derive ``K_min``, ``K_max``, ``ΔK``, and ``R`` for the
     current crack length via
-    :meth:`~lefm.geometry.Geometry.crack_growth_input`.
+    :meth:`~fatgro.geometry.Geometry.crack_growth_input`.
 2. **Interaction** — pass the nominal inputs through the optional
-    :class:`~lefm.interaction.LoadInteractionModel` to obtain an adjusted
-    :class:`~lefm.types.CrackGrowthInput`.
+    :class:`~fatgro.interaction.LoadInteractionModel` to obtain an adjusted
+    :class:`~fatgro.types.CrackGrowthInput`.
 3. **Crack-growth law** — evaluate ``da/dN`` from the adjusted inputs
-    via :meth:`~lefm.cracklaws.CrackGrowthLaw.crack_growth_rate`.
+    via :meth:`~fatgro.cracklaws.CrackGrowthLaw.crack_growth_rate`.
 4. **Fracture check** — if the optional ``K_c`` argument is provided (or
     if ``law.K_c`` is set) and the applied ``K_max ≥ K_c`` before any
     growth is applied, the simulation terminates
@@ -21,7 +21,7 @@ history:
     infinite rate returned by the law is also treated as fracture.
 5. **Crack advance** — update ``a += da/dN``.
 
-The function returns a :class:`~lefm.types.CrackGrowthHistory` containing
+The function returns a :class:`~fatgro.types.CrackGrowthHistory` containing
 all steps plus metadata (initial/final crack length, fracture flag and
 index).
 """
@@ -51,12 +51,12 @@ def simulate_crack_growth(
     ----------
     geometry:
         The specimen or component geometry used to compute stress-intensity
-        factors.  Must implement :class:`~lefm.geometry.Geometry`.
+        factors.  Must implement :class:`~fatgro.geometry.Geometry`.
     law:
         The crack-growth law (e.g. Paris, Walker) that maps
-        :class:`~lefm.types.CrackGrowthInput` to a ``da/dN`` rate.
+        :class:`~fatgro.types.CrackGrowthInput` to a ``da/dN`` rate.
     history:
-        Ordered sequence of :class:`~lefm.types.LoadCycle` objects
+        Ordered sequence of :class:`~fatgro.types.LoadCycle` objects
         representing the applied load history.  Each entry represents
         exactly one cycle; repeat cycles must appear multiple times.
     initial_crack_length:
@@ -68,13 +68,13 @@ def simulate_crack_growth(
         ``None``, the simulator falls back to ``law.K_c``.  If an effective
         threshold is defined and ``K_max ≥ K_c`` at the start of a cycle,
         the simulation stops and
-        :attr:`~lefm.types.CrackGrowthHistory.terminated_by_fracture` is
+        :attr:`~fatgro.types.CrackGrowthHistory.terminated_by_fracture` is
         set to ``True``.
     interaction_model:
         Optional load-interaction (retardation/acceleration) model. When
-        supplied, its :meth:`~lefm.interaction.LoadInteractionModel.reset`
+        supplied, its :meth:`~fatgro.interaction.LoadInteractionModel.reset`
         is called at the beginning of the simulation and its
-        :meth:`~lefm.interaction.LoadInteractionModel.update_after_cycle`
+        :meth:`~fatgro.interaction.LoadInteractionModel.update_after_cycle`
         is called after every cycle.
 
     Returns
@@ -97,7 +97,7 @@ def simulate_crack_growth(
 
     Examples
     --------
-    >>> from lefm import InfinitePlate, ParisLaw, LoadCycle, simulate_crack_growth
+    >>> from fatgro import InfinitePlate, ParisLaw, LoadCycle, simulate_crack_growth
     >>> geom = InfinitePlate(sigma_ref=100.0)
     >>> law  = ParisLaw(C=1e-11, m=3.0)
     >>> hist = [LoadCycle(stress_min=10.0, stress_max=100.0)] * 5000

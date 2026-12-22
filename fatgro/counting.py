@@ -84,7 +84,7 @@ def find_rainflow_loadcycles(
 
     The valley of a rainflow cycle may occur before its peak. This does not matter
     to interaction models where only K_max affects later cycles, e.g. the Wheeler
-    and Willenborg models. :class:`~lefm.interaction.HuangMoanModel` takes the
+    and Willenborg models. :class:`~fatgro.interaction.HuangMoanModel` takes the
     valley as following the peak, and an underload that occurs before an overload
     is then treated as if it follows it.
     """

@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from lefm import (
+from fatgro import (
     CenterCrackFiniteWidthGeometry,
     InfinitePlateGeometry,
     ParisLaw,
@@ -9,8 +9,8 @@ from lefm import (
     baseline_overload_history,
     simulate_crack_growth,
 )
-from lefm.interaction import GeneralizedWillenborgModel, WheelerModel, WillenborgModel
-from lefm.types import CrackGrowthInput, LoadCycle
+from fatgro.interaction import GeneralizedWillenborgModel, WheelerModel, WillenborgModel
+from fatgro.types import CrackGrowthInput, LoadCycle
 
 
 class TestInteractionModels(unittest.TestCase):

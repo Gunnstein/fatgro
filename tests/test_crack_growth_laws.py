@@ -2,8 +2,8 @@ import math
 import unittest
 from dataclasses import replace
 
-from lefm import FormanLaw, NasgroLaw, ParisLaw, WalkerLaw
-from lefm.types import CrackGrowthInput
+from fatgro import FormanLaw, NasgroLaw, ParisLaw, WalkerLaw
+from fatgro.types import CrackGrowthInput
 
 
 class TestCrackGrowthLaws(unittest.TestCase):

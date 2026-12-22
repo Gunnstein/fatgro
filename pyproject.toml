@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lefm"
+name = "fatgro"
 dynamic = ["version"]
 description = "Linear-elastic fracture mechanics utilities for fatigue crack growth"
 readme = "README.md"
@@ -31,7 +31,7 @@ include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["lefm"]
+include = ["fatgro"]
 
 [tool.setuptools.dynamic]
-version = {attr = "lefm.__version__"}
+version = {attr = "fatgro.__version__"}

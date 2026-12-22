@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from lefm import (
+from fatgro import (
     CenterCrackFiniteWidthGeometry,
     HuangMoanModel,
     InfinitePlateGeometry,
@@ -9,7 +9,7 @@ from lefm import (
     LoadCycle,
     simulate_crack_growth,
 )
-from lefm.types import CrackGrowthInput
+from fatgro.types import CrackGrowthInput
 
 GEOMETRY = InfinitePlateGeometry(Y0=1.0)
 BASE = LoadCycle(stress_min=10.0, stress_max=100.0)

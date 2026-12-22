@@ -1,6 +1,6 @@
-<img src="https://raw.githubusercontent.com/gunnstein/lefm/main/docs/logo/lefm_logo.svg" width="256" alt="lefm">
+<img src="https://raw.githubusercontent.com/gunnstein/fatgro/main/docs/logo/fatgro_logo.svg" width="256" alt="fatgro">
 
-# lefm
+# fatgro
 
 Linear-elastic fracture mechanics utilities for fatigue crack growth, load interaction, and overload-retardation studies.
 
@@ -13,7 +13,7 @@ pip install .
 ## Quick start
 
 ```python
-from lefm import (
+from fatgro import (
     InfinitePlateGeometry,
     ParisLaw,
     WheelerModel,
@@ -56,7 +56,7 @@ al., also includes the threshold, which matters for large overloads and low load
 Here with parameters for Al 7075-T6 (MPa, m):
 
 ```python
-from lefm import HuangMoanModel, KlesnilLukasLaw
+from fatgro import HuangMoanModel, KlesnilLukasLaw
 
 law = KlesnilLukasLaw(C=6.85e-11, m=3.21, delta_K_th=2.2)
 interaction_model = HuangMoanModel(
@@ -74,7 +74,7 @@ growth law of NASGRO 3.0, here with parameters for Ti BT14 (ksi, inch; the value
 of `C_th_minus` is not given for this material and only matters for R < 0):
 
 ```python
-from lefm import NasgroLaw, NasgroWillenborgModel
+from fatgro import NasgroLaw, NasgroWillenborgModel
 
 law = NasgroLaw(
     C=0.132e-8, n=2.95, p=0.5, q=0.5, delta_K_0=5.0, K_c=60.0, alpha=2.5,
@@ -92,7 +92,7 @@ its thickness dependent `K_c` are not included.
 ## Rainflow counting
 
 ```python
-from lefm import find_rainflow_loadcycles
+from fatgro import find_rainflow_loadcycles
 
 signal = [0.0, 50.0, 10.0, 100.0, 30.0, 80.0, 0.0]
 cycles = find_rainflow_loadcycles(signal)

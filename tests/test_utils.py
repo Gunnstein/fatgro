@@ -2,7 +2,7 @@ import math
 import unittest
 import numpy as np
 
-from lefm import LoadHistory, baseline_overload_history, constant_amplitude_history, find_roots
+from fatgro import LoadHistory, baseline_overload_history, constant_amplitude_history, find_roots
 
 
 class TestFindRoots(unittest.TestCase):

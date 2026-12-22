@@ -24,12 +24,12 @@ SingleEdgeCrackTensionGeometry
 All geometries also expose:
 
 * :meth:`~Geometry.crack_growth_input` — derives the nominal
-    :class:`~lefm.types.CrackGrowthInput` (``K_min``, ``K_max``, ``ΔK``,
-    ``R``) from a :class:`~lefm.types.LoadCycle` and crack length.
+    :class:`~fatgro.types.CrackGrowthInput` (``K_min``, ``K_max``, ``ΔK``,
+    ``R``) from a :class:`~fatgro.types.LoadCycle` and crack length.
     Effective quantities such as ``ΔK_eff`` and ``K_op`` are added later
     by interaction or crack-closure models when needed.
 * :meth:`~Geometry.critical_crack_length` — finds the crack length at
-    which ``K_max`` first reaches ``K_c`` using :func:`~lefm.utils.find_roots`.
+    which ``K_max`` first reaches ``K_c`` using :func:`~fatgro.utils.find_roots`.
 """
 from __future__ import annotations
 

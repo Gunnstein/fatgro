@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from lefm import (
+from fatgro import (
     CenterCrackFiniteWidthGeometry,
     HuangMoanModel,
     KlesnilLukasLaw,

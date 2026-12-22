@@ -10,10 +10,10 @@ from pathlib import Path
 import sys
 
 try:
-    import lefm
+    import fatgro
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    import lefm
+    import fatgro
 
 
 def main() -> None:
@@ -25,7 +25,7 @@ def main() -> None:
     su = 1296   
     
     W = 2*b
-    geometry = lefm.CenterCrackFiniteWidthGeometry(W)
+    geometry = fatgro.CenterCrackFiniteWidthGeometry(W)
     
     Pmin, Pmax = 80e3, 240e3
     Smin, Smax = Pmin / (W*t)*1e-6, Pmax / (W*t)*1e-6
@@ -35,8 +35,8 @@ def main() -> None:
     print(f"a) The critical crack length is {ac*1000:.2f}mm")
 
     # Problem b)
-    law = lefm.WalkerLaw(C=5.11e-13, m=3.24, gamma=0.42)
-    lc = lefm.LoadCycle(stress_min=Smin, stress_max=Smax)
+    law = fatgro.WalkerLaw(C=5.11e-13, m=3.24, gamma=0.42)
+    lc = fatgro.LoadCycle(stress_min=Smin, stress_max=Smax)
     a = ai
     
     for N in range(10000000):
@@ -54,7 +54,7 @@ def main() -> None:
     # alternatively simulate_crack_growth and a load generator can be used
     import matplotlib.pyplot as plt
 
-    from lefm import simulate_crack_growth, constant_amplitude_history
+    from fatgro import simulate_crack_growth, constant_amplitude_history
 
     load_history =constant_amplitude_history(Smin, Smax, 1000000)
     cgh = simulate_crack_growth(geometry, law, load_history, initial_crack_length=ai, K_c=KIc)

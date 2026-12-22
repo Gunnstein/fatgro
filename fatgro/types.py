@@ -1,4 +1,4 @@
-"""Core data containers for the lefm package.
+"""Core data containers for the fatgro package.
 
 All types are frozen dataclasses — they are immutable value objects
 intended to be created once and passed between the geometry, crack-growth
@@ -88,7 +88,7 @@ class LoadHistory(list[LoadCycle]):
     """List-like load history with convenience NumPy-array accessors.
 
     This container behaves like a normal ``list[LoadCycle]`` and can be passed
-    directly into :func:`lefm.simulation.simulate_crack_growth`.
+    directly into :func:`fatgro.simulation.simulate_crack_growth`.
     """
 
     def __init__(self, cycles: Iterable[LoadCycle] = ()) -> None:
@@ -140,7 +140,7 @@ class CrackGrowthInput:
     """Fracture-mechanics inputs used by crack-growth laws.
 
     In normal usage this object is created by
-    :meth:`lefm.geometry.Geometry.crack_growth_input`, which derives the
+    :meth:`fatgro.geometry.Geometry.crack_growth_input`, which derives the
     nominal quantities from the current crack length and load cycle.
     Interaction models produce a separate effective ``CrackGrowthInput``
     stored alongside the geometric one in :class:`CrackGrowthStep`.

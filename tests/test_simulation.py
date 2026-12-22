@@ -1,10 +1,10 @@
 import unittest
 from dataclasses import replace
 
-from lefm import InfinitePlateGeometry, LoadCycle, ParisLaw, simulate_crack_growth
-from lefm.cracklaws import CrackGrowthLaw
-from lefm.interaction import LoadInteractionModel
-from lefm.types import CrackGrowthInput
+from fatgro import InfinitePlateGeometry, LoadCycle, ParisLaw, simulate_crack_growth
+from fatgro.cracklaws import CrackGrowthLaw
+from fatgro.interaction import LoadInteractionModel
+from fatgro.types import CrackGrowthInput
 
 
 class ConstantRateLaw(CrackGrowthLaw):

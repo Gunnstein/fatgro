@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from lefm import (
+from fatgro import (
     InfinitePlateGeometry,
     ModifiedWillenborgModel,
     NasgroLaw,
@@ -9,7 +9,7 @@ from lefm import (
     baseline_overload_history,
     simulate_crack_growth,
 )
-from lefm.types import CrackGrowthInput
+from fatgro.types import CrackGrowthInput
 
 LAW = NasgroLaw(
     C=0.132e-8, n=2.95, p=0.5, q=0.5, delta_K_0=5.0, K_c=60.0, alpha=2.5,
