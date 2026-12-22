@@ -1,6 +1,6 @@
 from . import interaction, types
 from .counting import find_rainflow_loadcycles
-from .cracklaws import CrackGrowthLaw, KlesnilLukasLaw, ParisLaw, WalkerLaw
+from .cracklaws import CrackGrowthLaw, FormanLaw, KlesnilLukasLaw, NasgroLaw, ParisLaw, WalkerLaw
 from .geometry import (
     CenterCrackFiniteWidthGeometry,
     Geometry,
@@ -9,8 +9,12 @@ from .geometry import (
 )
 from .interaction import (
     GeneralizedWillenborgModel,
+    HuangMoanModel,
     LoadInteractionModel,
     LoadInteractionState,
+    ModifiedWillenborgModel,
+    NasgroWillenborgModel,
+    OverloadUnderloadState,
     WheelerModel,
     WillenborgModel,
     YieldZoneState,
@@ -27,7 +31,9 @@ __all__ = [
     "InfinitePlateGeometry",
     "CenterCrackFiniteWidthGeometry",
     "SingleEdgeCrackTensionGeometry",
+    "FormanLaw",
     "KlesnilLukasLaw",
+    "NasgroLaw",
     "ParisLaw",
     "WalkerLaw",
     "LoadInteractionModel",
@@ -36,6 +42,10 @@ __all__ = [
     "WheelerModel",
     "WillenborgModel",
     "GeneralizedWillenborgModel",
+    "NasgroWillenborgModel",
+    "ModifiedWillenborgModel",
+    "HuangMoanModel",
+    "OverloadUnderloadState",
     "LoadCycle",
     "LoadHistory",
     "find_rainflow_loadcycles",

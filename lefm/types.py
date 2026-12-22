@@ -41,6 +41,7 @@ CrackGrowthHistory
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Iterable
 import numpy as np
 
@@ -149,7 +150,7 @@ class CrackGrowthInput:
     delta_K
         Stress-intensity range, ``K_max - K_min``.
     R
-        Stress ratio, typically ``K_min / K_max``.
+        Stress ratio, typically ``K_min / K_max``; ``nan`` when ``K_max`` is 0.
         The corresponding ``K_min`` and ``K_max`` are derived properties.
     rate_multiplier
         Multiplicative factor applied to the crack-growth law result when
@@ -165,11 +166,15 @@ class CrackGrowthInput:
     @property
     def K_min(self) -> float:
         """Minimum stress-intensity factor for the cycle."""
+        if math.isnan(self.R):  # R is undefined only when K_max == 0
+            return -self.delta_K
         return self.R / (1 - self.R) * self.delta_K if self.R != 1.0 else float("inf")
 
     @property
     def K_max(self) -> float:
         """Maximum stress-intensity factor for the cycle."""
+        if math.isnan(self.R):  # R is undefined only when K_max == 0
+            return 0.0
         return self.delta_K / (1 - self.R) if self.R != 1.0 else float("inf")
 
     @classmethod

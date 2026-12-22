@@ -13,9 +13,12 @@ history:
 3. **Crack-growth law** — evaluate ``da/dN`` from the adjusted inputs
     via :meth:`~lefm.cracklaws.CrackGrowthLaw.crack_growth_rate`.
 4. **Fracture check** — if the optional ``K_c`` argument is provided (or
-    if ``law.K_c`` is set) and ``K_max ≥ K_c`` before any growth is
-    applied, the simulation terminates
+    if ``law.K_c`` is set) and the applied ``K_max ≥ K_c`` before any
+    growth is applied, the simulation terminates
     immediately and ``CrackGrowthHistory.terminated_by_fracture`` is set.
+    The applied (geometric) ``K_max`` is used, not the value adjusted by the
+    interaction model, since retardation does not prevent fracture.  An
+    infinite rate returned by the law is also treated as fracture.
 5. **Crack advance** — update ``a += da/dN``.
 
 The function returns a :class:`~lefm.types.CrackGrowthHistory` containing
@@ -25,6 +28,7 @@ index).
 from __future__ import annotations
 
 from collections.abc import Sequence
+import math
 
 from .cracklaws import CrackGrowthLaw
 from .geometry import Geometry
@@ -129,12 +133,17 @@ def simulate_crack_growth(
             )
         )
 
-        if effective_K_c is not None and effective_input.K_max >= effective_K_c:
+        if effective_K_c is not None and inp.K_max >= effective_K_c:
             terminated_by_fracture = True
             fracture_index = i
             break
 
-        rate = law.crack_growth_rate(effective_input) * effective_input.rate_multiplier 
+        rate = law.crack_growth_rate(effective_input) * effective_input.rate_multiplier
+        if math.isinf(rate):
+            terminated_by_fracture = True
+            fracture_index = i
+            break
+
         da = rate * cycle.count
         if da < 0.0:
             raise RuntimeError("Crack-growth law returned a negative crack increment.")

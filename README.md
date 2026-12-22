@@ -47,6 +47,46 @@ result = simulate_crack_growth(
 print(result.final_crack_length)
 ```
 
+## Overloads and underloads
+
+`HuangMoanModel` accounts for stress ratio, overload retardation and the effect
+of an underload following an overload. Use it with `KlesnilLukasLaw` and
+parameters determined at R=0, here Al 7075-T6 (MPa, m):
+
+```python
+from lefm import HuangMoanModel, KlesnilLukasLaw
+
+law = KlesnilLukasLaw(C=6.85e-11, m=3.21, delta_K_th=2.2)
+interaction_model = HuangMoanModel(
+    sigma_y=520.0, thickness=4.1e-3, n=0.3, beta=0.7, beta1=0.84
+)
+```
+
+The order of the cycles matters: each cycle is taken as a peak followed by its
+valley.
+
+## NASGRO
+
+`NasgroLaw` with the threshold coefficients `C_th_plus` and `C_th_minus` is the
+growth law of NASGRO 3.0, here with parameters for Ti BT14 (ksi, inch; the value
+of `C_th_minus` is not given for this material and only matters for R < 0):
+
+```python
+from lefm import NasgroLaw, NasgroWillenborgModel
+
+law = NasgroLaw(
+    C=0.132e-8, n=2.95, p=0.5, q=0.5, delta_K_0=5.0, K_c=60.0, alpha=2.5,
+    S_max_ratio=0.3, C_th_plus=1.506, C_th_minus=0.0, R_cl=0.7,
+)
+interaction_model = NasgroWillenborgModel(
+    sigma_y=130.0, SOLR=3.0, threshold=law.threshold
+)
+```
+
+`ModifiedWillenborgModel` also accounts for underloads. The strip yield,
+constant closure and Walker-Chang models of NASGRO, its short crack threshold and
+its thickness dependent `K_c` are not included.
+
 ## Rainflow counting
 
 ```python
