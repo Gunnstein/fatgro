@@ -57,8 +57,9 @@ def simulate_crack_growth(
         :class:`~fatgro.types.CrackGrowthInput` to a ``da/dN`` rate.
     history:
         Ordered sequence of :class:`~fatgro.types.LoadCycle` objects
-        representing the applied load history.  Each entry represents
-        exactly one cycle; repeat cycles must appear multiple times.
+        representing the applied load history.  Repeated cycles should
+        appear multiple times.  The growth of an entry is multiplied by its
+        ``count``, without updating the crack length in between.
     initial_crack_length:
         Starting half-crack or edge-crack length ``a₀`` (m or consistent
         units).  Must be positive.
@@ -91,18 +92,19 @@ def simulate_crack_growth(
     ------
     ValueError
         If ``initial_crack_length`` or ``K_c`` (when provided or inferred)
-        positive.
+        is not positive.
     RuntimeError
         If the crack-growth law returns a negative increment for any step.
 
     Examples
     --------
-    >>> from fatgro import InfinitePlate, ParisLaw, LoadCycle, simulate_crack_growth
-    >>> geom = InfinitePlate(sigma_ref=100.0)
+    >>> from fatgro import InfinitePlateGeometry, ParisLaw, LoadCycle, simulate_crack_growth
+    >>> geom = InfinitePlateGeometry(Y0=1.12)
     >>> law  = ParisLaw(C=1e-11, m=3.0)
     >>> hist = [LoadCycle(stress_min=10.0, stress_max=100.0)] * 5000
     >>> result = simulate_crack_growth(geom, law, hist, initial_crack_length=0.005)
-    >>> result.crack_lengths[-1]   # final crack length (m)
+    >>> round(result.final_crack_length, 6)  # (m)
+    0.005102
     """
     if initial_crack_length <= 0.0:
         raise ValueError("initial_crack_length must be positive.")
