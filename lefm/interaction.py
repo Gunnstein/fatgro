@@ -641,7 +641,10 @@ class HuangMoanModel(LoadInteractionModel):
     immediately followed by an underload is therefore a single cycle with high
     ``stress_max`` and low ``stress_min``, whereas for an underload followed by
     an overload the low ``stress_min`` belongs to the cycle before the overload.
-    The order of the cycles matters, and is not retained by rainflow counting.
+    The order of the cycles matters, use ``preserve_order=True`` with
+    :func:`~lefm.counting.find_rainflow_loadcycles`. The valley of a rainflow cycle
+    may still occur before its peak, i.e. an underload before an overload is
+    treated as if it follows the overload.
 
     The paper leaves some choices open, which are here resolved as follows:
 

@@ -99,6 +99,18 @@ cycles = find_rainflow_loadcycles(signal)
 print(len(cycles), cycles[0].stress_min, cycles[0].stress_max)
 ```
 
+Use `preserve_order=True` with load interaction models. The cycles are then
+returned in the order of their peaks, otherwise the overloads come too late.
+Small cycles can be left out with `min_range`:
+
+```python
+cycles = find_rainflow_loadcycles(signal, preserve_order=True, min_range=20.0)
+```
+
+The valley of a rainflow cycle may occur before its peak. `HuangMoanModel` takes
+the valley as following the peak, so pair each peak with the next valley instead
+if underloads are important.
+
 ## Benchmarking
 
 Benchmark/profiling scripts:
