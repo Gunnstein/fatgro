@@ -50,8 +50,10 @@ print(result.final_crack_length)
 ## Overloads and underloads
 
 `HuangMoanModel` accounts for stress ratio, overload retardation and the effect
-of an underload following an overload. Use it with `KlesnilLukasLaw` and
-parameters determined at R=0, here Al 7075-T6 (MPa, m):
+of an underload following an overload. It works with any growth law whose
+parameters are valid at R=0, e.g. `ParisLaw`. `KlesnilLukasLaw`, used by Huang et
+al., also includes the threshold, which matters for large overloads and low loads.
+Here with parameters for Al 7075-T6 (MPa, m):
 
 ```python
 from lefm import HuangMoanModel, KlesnilLukasLaw

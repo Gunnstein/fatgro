@@ -610,10 +610,15 @@ class HuangMoanModel(LoadInteractionModel):
     Here r_y and r_OL are the current and overload plastic zone sizes, and
     r_delta is the reduction of the overload zone by a following underload.
 
-    Use the model with :class:`~lefm.cracklaws.KlesnilLukasLaw`, with
-    C, m and delta_K_th determined at R=0. The factors scale ΔK and not the
-    rate, hence the crack arrests when ΔK_eq0 falls below the threshold. The
-    returned input has R=0, so do not fit the law to another stress ratio.
+    The model works with any crack growth law whose parameters are valid at
+    R=0. The returned input has R=0, so parameters fitted at another stress
+    ratio would count part of the stress ratio effect twice.
+
+    The reference uses :class:`~lefm.cracklaws.KlesnilLukasLaw`, which becomes
+    :class:`~lefm.cracklaws.ParisLaw` when delta_K_th=0. The factors scale ΔK
+    and not the rate, hence the crack arrests when ΔK_eq0 falls below the
+    threshold of the law. A law without threshold never predicts arrest, and
+    underestimates the retardation when ΔK_eq0 approaches the threshold.
 
     Arguments
     ---------
