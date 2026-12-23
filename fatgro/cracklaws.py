@@ -45,7 +45,7 @@ class ParisLaw(CrackGrowthLaw):
     ``delta_K_th``.
 
     Growth is infinite when K_max falls at or above optional fracture toughness
-    ``K_c``.
+    ``K_c``. There is no growth when K_max <= 0.
 
     Arguments
     ---------
@@ -76,7 +76,7 @@ class ParisLaw(CrackGrowthLaw):
 
     def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
         delta_K = inp.delta_K
-        if inp.delta_K <= self.delta_K_th:
+        if inp.delta_K <= self.delta_K_th or inp.K_max <= 0.0:
             return 0.0
         if (self.K_c is not None) and (inp.K_max >= self.K_c):
             return float("inf")
@@ -100,7 +100,7 @@ class KlesnilLukasLaw(CrackGrowthLaw):
     ``delta_K_th``. 
 
     Growth is infinite when K_max falls at or above fracture toughness
-    ``K_c``.
+    ``K_c``. There is no growth when K_max <= 0.
 
     Arguments
     ---------
@@ -135,7 +135,7 @@ class KlesnilLukasLaw(CrackGrowthLaw):
     K_c : float | None = None
 
     def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
-        if inp.delta_K <= self.delta_K_th:
+        if inp.delta_K <= self.delta_K_th or inp.K_max <= 0.0:
             return 0.0
         if (self.K_c is not None) and (inp.K_max >= self.K_c):
             return float("inf")
@@ -156,7 +156,7 @@ class WalkerLaw(CrackGrowthLaw):
     the denominator term.
 
     Growth is infinite when K_max falls at or above fracture toughness
-    ``K_c``.
+    ``K_c``. There is no growth when K_max <= 0.
 
     
     Arguments
@@ -181,7 +181,7 @@ class WalkerLaw(CrackGrowthLaw):
 
     def crack_growth_rate(self, inp: CrackGrowthInput) -> float:
         delta_K = inp.delta_K
-        if delta_K <= self.delta_K_th:
+        if delta_K <= self.delta_K_th or inp.K_max <= 0.0:
             return 0.0
         if (self.K_c is not None) and (inp.K_max >= self.K_c):
             return float("inf")

@@ -19,6 +19,8 @@ history:
     The applied (geometric) ``K_max`` is used, not the value adjusted by the
     interaction model, since retardation does not prevent fracture.  An
     infinite rate returned by the law is also treated as fracture.
+    A cycle without stress range is only checked for fracture.  It does not
+    grow the crack, and is not passed to the interaction model or the law.
 5. **Crack advance** — update ``a += da/dN``.
 
 The function returns a :class:`~fatgro.types.CrackGrowthHistory` containing
@@ -76,7 +78,7 @@ def simulate_crack_growth(
         supplied, its :meth:`~fatgro.interaction.LoadInteractionModel.reset`
         is called at the beginning of the simulation and its
         :meth:`~fatgro.interaction.LoadInteractionModel.update_after_cycle`
-        is called after every cycle.
+        is called after every cycle with a stress range.
 
     Returns
     -------
@@ -124,10 +126,15 @@ def simulate_crack_growth(
     for i, cycle in enumerate(history):
         inp = geometry.crack_growth_input(a, cycle)
 
+        # K_max cannot be derived from delta_K and R when the range is zero.
+        zero_range = inp.delta_K == 0.0
+        K_max = geometry.stress_intensity(cycle.stress_max, a) if zero_range else inp.K_max
+        active_model = None if zero_range else interaction_model
+
         effective_input = (
             inp
-            if interaction_model is None
-            else interaction_model.interaction(
+            if active_model is None
+            else active_model.interaction(
                 geometry=geometry,
                 crack_length=a,
                 cycle=cycle,
@@ -135,12 +142,16 @@ def simulate_crack_growth(
             )
         )
 
-        if effective_K_c is not None and inp.K_max >= effective_K_c:
+        if effective_K_c is not None and K_max >= effective_K_c:
             terminated_by_fracture = True
             fracture_index = i
             break
 
-        rate = law.crack_growth_rate(effective_input) * effective_input.rate_multiplier
+        rate = (
+            0.0
+            if zero_range
+            else law.crack_growth_rate(effective_input) * effective_input.rate_multiplier
+        )
         if math.isinf(rate):
             terminated_by_fracture = True
             fracture_index = i
@@ -157,12 +168,12 @@ def simulate_crack_growth(
                 crack_growth=da,
                 cycle=cycle,
                 input_geometric=inp,
-                input_effective=effective_input if interaction_model is not None else None,
+                input_effective=effective_input if active_model is not None else None,
                 rate=rate,
             )
         )
-        if interaction_model is not None:
-            interaction_model.update_after_cycle(crack_length=a, inp=inp)
+        if active_model is not None:
+            active_model.update_after_cycle(crack_length=a, inp=inp)
         a += da
 
     return CrackGrowthHistory(

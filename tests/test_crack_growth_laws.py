@@ -2,7 +2,7 @@ import math
 import unittest
 from dataclasses import replace
 
-from fatgro import FormanLaw, NasgroLaw, ParisLaw, WalkerLaw
+from fatgro import FormanLaw, KlesnilLukasLaw, NasgroLaw, ParisLaw, WalkerLaw
 from fatgro.types import CrackGrowthInput
 
 
@@ -37,6 +37,28 @@ class TestCrackGrowthLaws(unittest.TestCase):
 
         self.assertGreater(paris.crack_growth_rate(inp), 0.0)
         self.assertGreater(walker.crack_growth_rate(inp), 0.0)
+
+    def test_no_growth_when_K_max_is_not_positive(self) -> None:
+        nasgro = NasgroLaw(
+            C=1e-10, n=3.0, p=0.5, q=0.5, delta_K_0=2.0, K_c=100.0, alpha=2.5
+        )
+        laws = (
+            ParisLaw(C=1e-10, m=3.0),
+            KlesnilLukasLaw(C=1e-10, m=3.0, delta_K_th=2.0),
+            WalkerLaw(C=1e-10, m=3.0, gamma=0.0),
+            WalkerLaw(C=1e-10, m=3.0, gamma=0.5),
+            WalkerLaw(C=1e-10, m=3.0, gamma=1.0),
+            FormanLaw(C=1e-8, m=3.0, K_c=100.0),
+            nasgro,
+            replace(nasgro, C_th_plus=1.5, C_th_minus=0.0),
+        )
+        for law in laws:
+            for K_max in (-7.0, 0.0):
+                inp = CrackGrowthInput.from_Kmax_and_Kmin(K_max, K_max - 14.0)
+                with self.subTest(law=law, K_max=K_max):
+                    rate = law.crack_growth_rate(inp)
+                    self.assertIsInstance(rate, float)
+                    self.assertEqual(rate, 0.0)
 
     def test_forman_requires_K_c(self) -> None:
         with self.assertRaises(TypeError):

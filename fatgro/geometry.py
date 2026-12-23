@@ -44,7 +44,13 @@ from .utils import find_roots
 
 @dataclass(frozen=True)
 class Geometry(ABC):
-    """Abstract base class for mode-I crack geometries."""
+    """Abstract base class for mode-I crack geometries.
+
+    Subclasses implement :meth:`Y`. Override :meth:`stress_intensity` as well
+    when K is not proportional to the stress, e.g. ``K = K_res + k * sigma`` with
+    a residual stress. The stress ratio R is then ``K_min / K_max`` and differs
+    from the nominal stress ratio of the load cycle.
+    """
 
     @abstractmethod
     def Y(self, crack_length: float) -> float:
@@ -100,13 +106,15 @@ class Geometry(ABC):
             k_factor = self.Y(crack_length) * math.sqrt(math.pi * crack_length)
             K_max = k_factor * cycle.stress_max
             K_min = k_factor * cycle.stress_min
-        else:
-            K_max = self.stress_intensity(cycle.stress_max, crack_length)
-            K_min = self.stress_intensity(cycle.stress_min, crack_length)
-        return CrackGrowthInput(
-            delta_K=K_max - K_min,
-            R=cycle.R,
-        )
+            return CrackGrowthInput(
+                delta_K=K_max - K_min,
+                R=cycle.R,
+            )
+        # K may have an offset, e.g. from a residual stress, hence R must be
+        # calculated from K and not from the nominal stresses.
+        K_max = self.stress_intensity(cycle.stress_max, crack_length)
+        K_min = self.stress_intensity(cycle.stress_min, crack_length)
+        return CrackGrowthInput.from_Kmax_and_Kmin(K_max, K_min)
 
 
 @dataclass(frozen=True)

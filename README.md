@@ -288,6 +288,29 @@ result = simulate_crack_growth(
 print(f"{result.final_crack_length * 1e3:.2f} mm")  # 5.41 mm
 ```
 
+Override `stress_intensity` when K is not proportional to the stress, for example
+with a residual stress. The stress ratio is then calculated from K, not from the
+nominal stresses:
+
+```python
+from fatgro import InfinitePlateGeometry, LoadCycle
+
+
+@dataclass(frozen=True)
+class ResidualStressGeometry(InfinitePlateGeometry):
+    """Infinite plate with a uniform residual stress."""
+
+    residual_stress: float = 0.0
+
+    def stress_intensity(self, sigma: float, crack_length: float) -> float:
+        return super().stress_intensity(sigma + self.residual_stress, crack_length)
+
+
+geometry = ResidualStressGeometry(Y0=1.12, residual_stress=100.0)
+cycle = LoadCycle(stress_min=0.0, stress_max=100.0)
+print(f"{geometry.crack_growth_input(5e-3, cycle).R:.2f}")  # 0.50
+```
+
 New load interaction models subclass `LoadInteractionModel` and implement
 `interaction`, which returns the modified crack growth input, and
 `update_after_cycle`, which updates the memory of earlier cycles.
