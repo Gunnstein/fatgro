@@ -2,6 +2,9 @@
 
 # fatgro
 
+[![PyPI](https://img.shields.io/pypi/v/fatgro)](https://pypi.org/project/fatgro/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25560235.svg)](https://doi.org/10.5281/zenodo.25560235)
+
 fatgro is a Python package for simulating fatigue crack growth with linear-elastic
 fracture mechanics. Given a cracked component, a material and a load history, it
 advances the crack cycle by cycle and answers questions such as:
@@ -34,12 +37,10 @@ growth are outside its scope.
 ## Installation
 
 fatgro requires Python 3.10 or later, and depends on `numpy` and `fatpack`. Install
-it from a copy of the repository:
+it from [PyPI](https://pypi.org/project/fatgro/):
 
 ```bash
-git clone https://github.com/gunnstein/fatgro.git
-cd fatgro
-pip install .
+pip install fatgro
 ```
 
 ## Quick start
