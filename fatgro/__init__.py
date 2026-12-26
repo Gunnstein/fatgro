@@ -23,7 +23,7 @@ from .simulation import simulate_crack_growth
 from .types import LoadCycle, LoadHistory
 from .utils import baseline_overload_history, constant_amplitude_history, find_roots
 
-__version__ = "0.4.1"
+__version__ = "0.5.0"
 
 __all__ = [
     "CrackGrowthLaw",

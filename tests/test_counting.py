@@ -45,6 +45,16 @@ class TestFatpackCounting(unittest.TestCase):
         cycles = find_rainflow_loadcycles(signal, preserve_order=True)
         np.testing.assert_allclose([c.stress_max for c in cycles], peaks, atol=0.01)
 
+    def test_preserve_order_places_shared_end_peak_last(self) -> None:
+        signal = [100.0, 0.0, 60.0, 30.0, 100.0]
+        cycles = find_rainflow_loadcycles(signal, preserve_order=True)
+        np.testing.assert_allclose([c.stress_max for c in cycles], [60.0, 100.0], atol=0.01)
+
+    def test_rejects_history_without_cycles(self) -> None:
+        for preserve_order in (False, True):
+            with self.assertRaises(ValueError):
+                _ = find_rainflow_loadcycles([1.0, 1.0, 1.0], preserve_order=preserve_order)
+
     def test_min_range(self) -> None:
         signal = [0.0, 100.0, 60.0, 70.0, 0.0, 100.0, 0.0]
         for preserve_order in (False, True):
