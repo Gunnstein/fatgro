@@ -7,7 +7,7 @@ name = "fatgro"
 dynamic = ["version"]
 description = "Linear-elastic fracture mechanics utilities for fatigue crack growth"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [
   { name = "Gunnstein T. Frøseth" }
@@ -16,7 +16,6 @@ keywords = ["fracture-mechanics", "fatigue", "crack-growth", "engineering"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
