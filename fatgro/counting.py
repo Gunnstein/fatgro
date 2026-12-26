@@ -12,41 +12,6 @@ import numpy as np
 from .types import LoadCycle, LoadHistory
 
 
-class _IndexedReversal:
-    """Reversal that keeps its position in the load history.
-
-    fatpack only subtracts reversals from each other, which allows the position
-    to be carried through its rainflow algorithm.
-    """
-
-    __slots__ = ("value", "index")
-
-    def __init__(self, value: float, index: int) -> None:
-        self.value = value
-        self.index = index
-
-    def __sub__(self, other: _IndexedReversal) -> float:
-        return self.value - other.value
-
-
-def _find_cycles_in_peak_order(signal: np.ndarray, bins: int) -> list[LoadCycle]:
-    """Return the rainflow cycles sorted by the position of their peaks."""
-    values, indices = fatpack.find_reversals(signal, k=bins)
-    reversals = np.empty(len(values), dtype=object)
-    reversals[:] = [_IndexedReversal(float(v), int(i)) for v, i in zip(values, indices)]
-
-    closed, residue = fatpack.find_rainflow_cycles(reversals)
-    repeated_residue = fatpack.concatenate_reversals(residue, residue)
-    closed_residue, _ = fatpack.find_rainflow_cycles(repeated_residue)
-
-    found = []
-    for start, end in [*closed, *closed_residue]:
-        peak, valley = (start, end) if start - end > 0.0 else (end, start)
-        found.append((peak.index, valley.value, peak.value))
-    found.sort(key=lambda item: item[0])
-    return [LoadCycle(stress_min=low, stress_max=high) for _, low, high in found]
-
-
 def find_rainflow_loadcycles(
     load_history: Sequence[float],
     *,
@@ -82,6 +47,9 @@ def find_rainflow_loadcycles(
     Sorting by peaks corresponds to the "Modified ASTM Rainflow" option for
     repeating histories in NASGRO.
 
+    If the load history starts and ends at the same peak, that peak is counted
+    once and placed at the end.
+
     The valley of a rainflow cycle may occur before its peak. This does not matter
     to interaction models where only K_max affects later cycles, e.g. the Wheeler
     and Willenborg models. :class:`~fatgro.interaction.HuangMoanModel` takes the
@@ -97,11 +65,12 @@ def find_rainflow_loadcycles(
     if min_range < 0.0:
         raise ValueError("min_range must be non-negative.")
 
-    if preserve_order:
-        ordered = _find_cycles_in_peak_order(signal, bins)
-        return LoadHistory(c for c in ordered if c.range >= min_range)
-
-    ranges, means = fatpack.find_rainflow_ranges(signal, k=bins, return_means=True)
+    ranges, means = fatpack.find_rainflow_ranges(
+        signal,
+        k=bins,
+        return_means=True,
+        sort_by="peak" if preserve_order else "closing",
+    )
     cycles = [
         LoadCycle(stress_min=float(mean - rng / 2.0), stress_max=float(mean + rng / 2.0))
         for rng, mean in zip(ranges, means)
