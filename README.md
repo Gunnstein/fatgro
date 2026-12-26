@@ -36,7 +36,7 @@ growth are outside its scope.
 
 ## Installation
 
-fatgro requires Python 3.10 or later, and depends on `numpy` and `fatpack`. Install
+fatgro requires Python 3.11 or later, and depends on `numpy` and `fatpack`. Install
 it from [PyPI](https://pypi.org/project/fatgro/):
 
 ```bash
