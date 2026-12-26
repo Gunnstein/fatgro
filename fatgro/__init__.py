@@ -1,5 +1,5 @@
 from . import interaction, types
-from .counting import find_rainflow_loadcycles
+from .counting import find_peak_valley_loadcycles, find_rainflow_loadcycles
 from .cracklaws import CrackGrowthLaw, FormanLaw, KlesnilLukasLaw, NasgroLaw, ParisLaw, WalkerLaw
 from .geometry import (
     CenterCrackFiniteWidthGeometry,
@@ -49,6 +49,7 @@ __all__ = [
     "LoadCycle",
     "LoadHistory",
     "find_rainflow_loadcycles",
+    "find_peak_valley_loadcycles",
     "simulate_crack_growth",
     "find_roots",
     "constant_amplitude_history",

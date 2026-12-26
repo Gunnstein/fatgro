@@ -25,7 +25,7 @@ add their own. The simulation loop is plain Python with small, replaceable parts
 | Geometries | `InfinitePlateGeometry`, `CenterCrackFiniteWidthGeometry`, `SingleEdgeCrackTensionGeometry` |
 | Crack growth laws | `ParisLaw`, `KlesnilLukasLaw`, `WalkerLaw`, `FormanLaw`, `NasgroLaw` |
 | Load interaction models | `WheelerModel`, `WillenborgModel`, `GeneralizedWillenborgModel`, `NasgroWillenborgModel`, `ModifiedWillenborgModel`, `HuangMoanModel` |
-| Load histories | `constant_amplitude_history`, `baseline_overload_history`, `find_rainflow_loadcycles` |
+| Load histories | `constant_amplitude_history`, `baseline_overload_history`, `find_rainflow_loadcycles`, `find_peak_valley_loadcycles` |
 
 The equations, parameters and references of each model are given in its docstring,
 e.g. `help(fatgro.HuangMoanModel)`.
@@ -239,8 +239,22 @@ returned in the order of their peaks, otherwise the overloads come too late.
 Small cycles are left out with `min_range`.
 
 The valley of a rainflow cycle may occur before its peak. `HuangMoanModel` takes
-the valley as following the peak, so pair each peak with the next valley instead
-if underloads are important.
+the valley as following the peak, so use `find_peak_valley_loadcycles` instead if
+underloads are important. It pairs each peak with the next valley:
+
+```python
+from fatgro import find_peak_valley_loadcycles
+
+signal = [10.0, 100.0, -50.0, 200.0, 10.0, 100.0, 10.0]
+for cycle in find_peak_valley_loadcycles(signal, min_range=10.0):
+    print(f"{cycle.stress_max:.0f} -> {cycle.stress_min:.0f}")
+# 100 -> -50
+# 200 -> 10
+# 100 -> 10
+```
+
+This is not a rainflow count. Small cycles split the large ranges and must be
+removed with `min_range`, otherwise the crack growth is underestimated.
 
 ### Adding your own geometry or growth law
 

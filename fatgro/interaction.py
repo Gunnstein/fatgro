@@ -644,7 +644,8 @@ class HuangMoanModel(LoadInteractionModel):
     The order of the cycles matters, use ``preserve_order=True`` with
     :func:`~fatgro.counting.find_rainflow_loadcycles`. The valley of a rainflow cycle
     may still occur before its peak, i.e. an underload before an overload is
-    treated as if it follows the overload.
+    treated as if it follows the overload. Use
+    :func:`~fatgro.counting.find_peak_valley_loadcycles` if this is important.
 
     The paper leaves some choices open, which are here resolved as follows:
 
