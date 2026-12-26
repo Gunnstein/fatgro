@@ -8,6 +8,7 @@ from fatgro import (
     KlesnilLukasLaw,
     LoadCycle,
     LoadHistory,
+    find_peak_valley_loadcycles,
     find_rainflow_loadcycles,
     simulate_crack_growth,
 )
@@ -86,6 +87,62 @@ class TestFatpackCounting(unittest.TestCase):
         ordered = growth(find_rainflow_loadcycles(signal, preserve_order=True))
         self.assertAlmostEqual(ordered / growth(sequential), 1.0, places=2)
         self.assertGreater(growth(find_rainflow_loadcycles(signal)), 2.0 * ordered)
+
+
+class TestPeakValley(unittest.TestCase):
+    def check(self, cycles: LoadHistory, expected: list[tuple[float, float]]) -> None:
+        self.assertIsInstance(cycles, LoadHistory)
+        found = [(c.stress_max, c.stress_min) for c in cycles]
+        np.testing.assert_allclose(found, expected, atol=0.01)
+
+    def test_pairs_peak_with_following_valley(self) -> None:
+        signal = [10.0, 100.0, -50.0, 200.0, 10.0, 100.0, 10.0]
+        self.check(
+            find_peak_valley_loadcycles(signal),
+            [(100.0, -50.0), (200.0, 10.0), (100.0, 10.0)],
+        )
+
+    def test_min_range_restores_large_ranges(self) -> None:
+        signal = [0.0, 100.0, 60.0, 70.0, 0.0, 100.0, 0.0]
+        self.check(
+            find_peak_valley_loadcycles(signal),
+            [(100.0, 60.0), (70.0, 0.0), (100.0, 0.0)],
+        )
+        self.check(
+            find_peak_valley_loadcycles(signal, min_range=20.0),
+            [(100.0, 0.0), (100.0, 0.0)],
+        )
+
+    def test_rejects_invalid_input(self) -> None:
+        for signal in ([1.0], [[1.0, 2.0], [2.0, 1.0]], [1.0, 1.0, 1.0]):
+            with self.assertRaises(ValueError):
+                _ = find_peak_valley_loadcycles(signal)
+        with self.assertRaises(ValueError):
+            _ = find_peak_valley_loadcycles([0.0, 1.0, 0.0], min_range=-1.0)
+
+    def test_huang_moan_separates_overload_and_underload_order(self) -> None:
+        def growth(find, middle: list[float]) -> float:
+            signal = [10.0] + [100.0, 10.0] * 500 + middle + [100.0, 10.0] * 5_000
+            return simulate_crack_growth(
+                CenterCrackFiniteWidthGeometry(W=0.1),
+                KlesnilLukasLaw(C=1.5e-11, m=2.8, delta_K_th=5.0),
+                find(signal),
+                initial_crack_length=0.015,
+                interaction_model=HuangMoanModel(350.0, 5e-3, 0.5, 0.3, 0.5),
+            ).final_crack_length - 0.015
+
+        def rainflow(signal: list[float]) -> LoadHistory:
+            return find_rainflow_loadcycles(signal, preserve_order=True)
+
+        under_over = [100.0, -100.0, 190.0, 10.0]
+        over_under = [190.0, -100.0, 100.0, 10.0]
+        self.assertGreater(
+            growth(find_peak_valley_loadcycles, over_under),
+            1.1 * growth(find_peak_valley_loadcycles, under_over),
+        )
+        self.assertAlmostEqual(
+            growth(rainflow, over_under) / growth(rainflow, under_over), 1.0, places=2
+        )
 
 
 if __name__ == "__main__":
